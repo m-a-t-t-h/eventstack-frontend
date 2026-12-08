@@ -1,4 +1,6 @@
-<?php namespace App\Services;
+<?php
+
+namespace App\Services;
 
 use PhpAmqpLib\Wire\AMQPTable;
 use PhpAmqpLib\Message\AMQPMessage;
@@ -19,11 +21,20 @@ trait UsesRabbitMq
         return $connection;
     }
 
-    public static function sendRabbitMqEvent($event, string $exchange, string $routing_label)
+    public static function sendRabbitMqEvent($event, string $exchange, string $routing_label, array $headers = [])
     {
         $connection = self::_rabbitmq_connect();
         $channel    = $connection->channel();
-        $msg        = new AMQPMessage(json_encode($event));
+
+        $msg = new AMQPMessage(
+            json_encode($event, JSON_THROW_ON_ERROR), [
+                'content_type'  => 'application/json',
+                'delivery_mode' => AMQPMessage::DELIVERY_MODE_PERSISTENT,
+            ]
+        );
+
+        $msg->set('application_headers', new AMQPTable($headers));
+
         $channel->basic_publish($msg, $exchange, $routing_label);
         $channel->close();
         $connection->close();
@@ -39,14 +50,15 @@ trait UsesRabbitMq
 
         $channel->basic_consume($stream,
             callback: function (AMQPMessage $message) use ($callback) {
-                $body = $message->getBody();
+                $headers = $message->get('application_headers')?->getNativeData() ?? [];
+                $body    = $message->getBody();
                 try {
                     $payload = json_decode($body, TRUE, 512, JSON_THROW_ON_ERROR);
-                    $callback($payload);
+                    $callback($payload, $headers);
                     $message->ack();
                 }
                 catch (\Throwable $e) {
-                    echo 'ERROR: Could not parse JSON: ' . $e->getMessage() . "\n";
+                    print "ERROR: Could not parse JSON: " . $e->getMessage() . "\n";
                     $message->nack(TRUE);
 
                     return;
