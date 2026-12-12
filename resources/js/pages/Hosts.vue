@@ -4,14 +4,7 @@ import {dashboard, hosts} from '@/routes';
 import {reactive, ref, watch} from 'vue'
 import {configureEcho, useEcho} from '@laravel/echo-vue'
 import {toast} from 'vue-sonner';
-import { Dropdown, DropdownContent, DropdownTrigger } from 'v-dropdown'
-import {
-    SelectMenuDropdown,
-    SelectMenuTrigger,
-    SelectMenuBody,
-    SelectMenuHeader,
-    SelectMenuItem
-} from 'v-selectmenu';
+import {SelectMenuBody, SelectMenuDropdown, SelectMenuHeader, SelectMenuItem, SelectMenuTrigger} from 'v-selectmenu';
 
 defineOptions({
     layout: {
@@ -29,10 +22,7 @@ defineOptions({
 });
 
 let hosts_list = reactive([
-    {hostname: "elfin", ip_address: "192.168.2.3", selected: false, last_seen: "Today"},
-    {hostname: "athena", ip_address: "192.168.2.251", selected: false, last_seen: "This morning"},
-    {hostname: "webserver01", ip_address: "10.0.3.1", selected: false, last_seen: "Yesterday afternoon"},
-    {hostname: "traefik", ip_address: "10.0.3.2", selected: false, last_seen: "Never"},
+
 ]);
 
 let selectedHost;
@@ -57,6 +47,11 @@ watch(
 
 useEcho("dashboard", "EventstackLogMessageEvent", (event) => {
     log_messages.push({name: event.text});
+});
+
+useEcho("dashboard", "\\App\\Events\\NewHostDiscovered", (event) => {
+    log_messages.push({name: "New host discovered: " + event.host.hostname});
+    hosts_list.push({hostname: event.host.hostname, ip_address: "Unknown", last_seen: event.host.last_seen, selected: false})
 });
 
 useEcho('dashboard', 'JobCompletedEvent', (event) => {

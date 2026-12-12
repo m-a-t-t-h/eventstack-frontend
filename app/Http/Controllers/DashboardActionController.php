@@ -4,7 +4,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 use App\Jobs\TestJob1;
 use App\Models\JobsInFlight;
-use App\Services\UsesRabbitMq;
+use Matth\EventStack\Services\Common\UsesRabbitMq;
 use App\Events\MessageReceived;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;

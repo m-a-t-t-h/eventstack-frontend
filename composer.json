@@ -8,6 +8,14 @@
         "framework"
     ],
     "license": "MIT",
+
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../../packages/m-a-t-t-h/eventstack-common"
+        }
+    ],
+
     "require": {
         "php": "^8.3",
         "comlaude/laravel-amqp": "^2.3",
@@ -18,6 +26,7 @@
         "laravel/reverb": "^1.0",
         "laravel/tinker": "^3.0",
         "laravel/wayfinder": "^0.1.14",
+        "m-a-t-t-h/eventstack-common": "^1.0",
         "php-amqplib/php-amqplib": "^3.8"
     },
     "require-dev": {

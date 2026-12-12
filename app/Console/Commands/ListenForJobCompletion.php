@@ -4,7 +4,7 @@ namespace App\Console\Commands;
 
 use Illuminate\Support\Str;
 use App\Models\JobsInFlight;
-use App\Services\UsesRabbitMq;
+use Matth\EventStack\Services\Common\UsesRabbitMq;
 use App\Events\JobCompletedEvent;
 use App\Events\EventstackLogMessageEvent;
 use Illuminate\Console\Attributes\Description;
