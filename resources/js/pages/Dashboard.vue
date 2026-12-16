@@ -48,20 +48,24 @@ useEcho("dashboard", ".RabbitMqLogMessageEvent", (event) => {
         switch (body.event.toLowerCase()) {
             case "heartbeat":
                 cls = "text-green-500";
-                if (body.payload.loadavg_1m > 1) cls = "text-amber-500";
-                if (body.payload.loadavg_1m > 1.8) cls = "text-red-500";
+                if (body.payload.load_1m > 1) cls = "text-amber-500";
+                if (body.payload.load_1m > 2) cls = "text-red-500";
+
+                let mem_free = parseInt(body.payload.mem_free / 1024 / 1024);
+                let mem_total = parseInt(body.payload.mem_total / 1024 / 1024 / 1024);
 
                 log_messages.push({
                     timestamp: timestamp,
                     hostname: hostname,
-                    text: "<div class='" + cls + " flex flex-row gap-6 justify-between w-full'><div>Heartbeat</div><div class='text-right'>" + body.payload.loadavg_1m + "</div><div class='text-right'>" + body.payload.uptime + "</div></div>"
+                    text: "<div class='" + cls + " flex flex-row gap-6 justify-between w-full'><div>Heartbeat</div><div class='text-right'>" + body.payload.load_1m + "/" + body.payload.load_5m + "/" + body.payload.load_15m + "</div><div class='text-right'>" + body.payload.uptime_str + "</div><div class='text-right'>" + mem_free + "Mb free, " + mem_total + "Gb total</div></div>"
                 });
                 return;
+
             case "startup":
-                cls = "text-green-500";
-                switch (body.event.status) {
+                console.log(body);
+                cls = "";
+                switch (body.status) {
                     case "initialising":
-                        cls = "text-amber-500";
                         break;
                     case "complete":
                         cls = "text-green-500";
@@ -73,7 +77,7 @@ useEcho("dashboard", ".RabbitMqLogMessageEvent", (event) => {
                 log_messages.push({
                     timestamp: timestamp,
                     hostname: hostname,
-                    text: "<div class='" + cls + " flex flex-row gap-6 justify-between w-full'><div>Startup</div><div class='text-right'>" + body.event.service + "</div><div class='text-right'>" + body.event.status + "</div></div>"
+                    text: "<div class='" + cls + " flex flex-row gap-6 justify-between w-full'><div>Service startup</div><div class='text-right'>" + body.service + "</div><div class='text-right'>" + body.status + "</div></div>"
                 });
                 return;
 
