@@ -4,11 +4,10 @@ import {dashboard} from '@/routes';
 import {reactive, ref, watch} from 'vue'
 import {configureEcho, useEcho} from '@laravel/echo-vue'
 import {toast} from 'vue-sonner';
+import EventLogViewer from "@/components/eventstack/EventLogViewer/EventLogViewer.vue";
 
 let items = reactive([]);
-let log_messages = reactive([]);
 
-const LogListEl = ref(null);
 
 configureEcho({
     broadcaster: 'reverb',
@@ -24,20 +23,13 @@ defineOptions({
     },
 });
 
-watch(
-    () => log_messages.length,
-    () => {
-        const el = LogListEl.value;
-        if (el) el.scrollTop = el.scrollHeight;
-    },
-    {flush: 'post'}
-);
+
 
 useEcho("dashboard", "HeartbeatEvent", (event) => {
     //log_messages.push({timestamp: event.timestamp, hostname: event.host.hostname, text: "Heartbeat"});
 });
 
-useEcho("dashboard", ".RabbitMqLogMessageEvent", (event) => {
+useEcho("dashboard", ".ssssRabbitMqLogMessageEvent", (event) => {
 
     let timestamp = event.headers.timestamp_str;
     let hostname = event.headers.hostname;
@@ -156,25 +148,7 @@ function runAction2() {
 
     <div class="flex h-full flex-1 flex-col gap-9 overflow-x-auto rounded-xl p-3">
 
-        <div class="grid auto-rows-min gap-4 md:grid-cols-4">
-            <div class="col-span-4 relative overflow-hidden rounded-xl border shadow-lg bg-white">
-                <p class="p-3 bg-gray-100 text-black font-bold text-lg flex gap-3 items-center shadow-lg mb-3">
-                    <svg width="32px" height="32px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M8 12H8.00901M12.0045 12H12.0135M15.991 12H16" stroke="#1C274C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M2 12C2 7.28595 2 4.92893 3.46447 3.46447C4.92893 2 7.28595 2 12 2C16.714 2 19.0711 2 20.5355 3.46447C22 4.92893 22 7.28595 22 12C22 16.714 22 19.0711 20.5355 20.5355C19.0711 22 16.714 22 12 22C7.28595 22 4.92893 22 3.46447 20.5355C2 19.0711 2 16.714 2 12Z" stroke="#1C274C" stroke-width="1.5"/>
-                    </svg>
-                    Event log
-                </p>
-
-                <div class="max-h-90 min-h-90 overflow-y-scroll grid mx-3 mb-3" ref="LogListEl">
-                    <div v-for="item in log_messages" class="grid grid-cols-[1.2fr_1fr_10fr] border-b gap-0 mb-1 p-0">
-                        <div class="text-xs">{{ item.timestamp }}</div>
-                        <div class="text-xs">{{ item.hostname }}</div>
-                        <div v-html="item.text"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <EventLogViewer></EventLogViewer>
 
         <div class="flex flex-row gap-9">
             <div class="relative min-h-[100vh] flex-1 rounded-xl border md:min-h-min">
