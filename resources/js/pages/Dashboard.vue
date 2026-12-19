@@ -54,10 +54,17 @@ useEcho("dashboard", ".RabbitMqLogMessageEvent", (event) => {
                 let mem_free = parseInt(body.payload.mem_free / 1024 / 1024);
                 let mem_total = parseInt(body.payload.mem_total / 1024 / 1024 / 1024);
 
+                let load_class = body.payload.load_1m > 2 ? "p-1 bg-red-300 text-neutral-900" : body.payload.load_1m > 1 ? "p-1 bg-amber-300" : "text-neutral-800";
+
                 log_messages.push({
                     timestamp: timestamp,
                     hostname: hostname,
-                    text: "<div class='" + cls + " flex flex-row gap-6 justify-between w-full'><div>Heartbeat</div><div class='text-right'>" + body.payload.load_1m + "/" + body.payload.load_5m + "/" + body.payload.load_15m + "</div><div class='text-right'>" + body.payload.uptime_str + "</div><div class='text-right'>" + mem_free + "Mb free, " + mem_total + "Gb total</div></div>"
+                    text: `<div class='text-xs grid grid-cols-6 gap-0 justify-between w-full'>
+                                <div class='col-span-1'>Heartbeat</div>
+                                <div class='col-span-1'><span class='text-gray-400 pr-1'>load</span><span class="${load_class}">${body.payload.load_1m} / ${body.payload.load_5m} / ${body.payload.load_15m}</span></div>
+                                <div class='col-span-1'><span class='text-gray-400 pr-1'>mem</span>${mem_free}Mb free, ${mem_total} Gb total</div>
+                                <div class='col-span-1'><span class='text-gray-400 pr-1'>uptime</span>${body.payload.uptime_str}</div>
+                            </div>`
                 });
                 return;
 
@@ -66,8 +73,9 @@ useEcho("dashboard", ".RabbitMqLogMessageEvent", (event) => {
                 cls = "";
                 switch (body.status) {
                     case "initialising":
+                        cls = "text-amber-500";
                         break;
-                    case "complete":
+                    case "started":
                         cls = "text-green-500";
                         break;
                     default:
@@ -77,7 +85,7 @@ useEcho("dashboard", ".RabbitMqLogMessageEvent", (event) => {
                 log_messages.push({
                     timestamp: timestamp,
                     hostname: hostname,
-                    text: "<div class='" + cls + " flex flex-row gap-6 justify-between w-full'><div>Service startup</div><div class='text-right'>" + body.service + "</div><div class='text-right'>" + body.status + "</div></div>"
+                    text: "<div class='" + cls + " flex flex-row gap-6 justify-betweeb w-full'><div class='flex-1'>Service startup</div><div class='flex-1'>" + body.service + "</div><div class='flex-1'>" + body.status + "</div></div>"
                 });
                 return;
 
@@ -92,12 +100,13 @@ useEcho("dashboard", ".RabbitMqLogMessageEvent", (event) => {
     log_messages.push({
         timestamp: timestamp,
         hostname: hostname,
-        text: body
+        text: "<div class='text-xs w-full'>" + body + "</div>"
     });
 
     switch (event.payload.event) {
         case "Heartbeat":
             log_messages.push({timestamp: event.timestamp, hostname: event.host.hostname, text: "Heartbeat"});
+            break;
 
     }
 });
@@ -158,9 +167,9 @@ function runAction2() {
                 </p>
 
                 <div class="max-h-90 min-h-90 overflow-y-scroll grid mx-3 mb-3" ref="LogListEl">
-                    <div v-for="item in log_messages" class="grid grid-cols-[1fr_1fr_5fr] border-b gap-0 mb-1 p-1">
-                        <div>{{ item.timestamp }}</div>
-                        <div>{{ item.hostname }}</div>
+                    <div v-for="item in log_messages" class="grid grid-cols-[1.2fr_1fr_10fr] border-b gap-0 mb-1 p-0">
+                        <div class="text-xs">{{ item.timestamp }}</div>
+                        <div class="text-xs">{{ item.hostname }}</div>
                         <div v-html="item.text"></div>
                     </div>
                 </div>

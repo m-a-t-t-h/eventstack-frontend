@@ -27,6 +27,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         DevCommands::artisan('serve --host=0.0.0.0 --port=8999', 'server');
+        DevCommands::except("queue");
+        //DevCommands::except("reverb");
 
         $this->configureDefaults();
 
