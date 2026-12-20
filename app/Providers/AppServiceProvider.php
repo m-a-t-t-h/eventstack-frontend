@@ -13,35 +13,21 @@ use Matth\EventStack\Bridge\PhoneTrack\Events\PositionUpdateEvent;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
         //
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
+        DevCommands::withoutDefaultCommands();
+        DevCommands::withoutVendorCommands();
         DevCommands::artisan('serve --host=0.0.0.0 --port=8999', 'server');
-        DevCommands::except("queue");
-        //DevCommands::except("reverb");
+        DevCommands::node("dev");
 
         $this->configureDefaults();
-
-        /*
-        Event::listen(PositionUpdateEvent::class, function(PositionUpdateEvent $event) {
-            \Log::debug("PhoneUpdate event received");
-        });
-        */
     }
 
-    /**
-     * Configure default behaviors for production-ready applications.
-     */
     protected function configureDefaults(): void
     {
         Date::use(CarbonImmutable::class);

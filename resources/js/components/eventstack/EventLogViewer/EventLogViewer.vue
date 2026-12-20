@@ -46,14 +46,11 @@ useEcho("dashboard", ".RabbitMqLogMessageEvent", (event) => {
                 return;
 
             case "startup":
-                console.log(body);
                 cls = "";
                 switch (body.status) {
                     case "initialising":
-                        cls = "text-amber-500";
                         break;
                     case "started":
-                        cls = "text-green-500";
                         break;
                     default:
                         cls = "text-red-500";
@@ -62,7 +59,12 @@ useEcho("dashboard", ".RabbitMqLogMessageEvent", (event) => {
                 log_messages.push({
                     timestamp: timestamp,
                     hostname: hostname,
-                    text: "<div class='" + cls + " flex flex-row gap-6 justify-betweeb w-full'><div class='flex-1'>Service startup</div><div class='flex-1'>" + body.service + "</div><div class='flex-1'>" + body.status + "</div></div>"
+                    text: `<div class='text-xs grid grid-cols-6 gap-0 justify-between w-full'>
+                                <div class='flex-1'>Service startup</div>
+                                <div class='col-span-1'><span class='text-gray-400 pr-1'>service</span><span>${body.service}</span></div>
+                                <div class='col-span-1'><span class='text-gray-400 pr-1'>drone</span><span>${body.drone}</span></div>
+                                <div class='col-span-1'><span class='text-gray-400 pr-1'>status</span><span>${body.status}</span></div>
+                           </div>`
                 });
                 return;
 
@@ -91,6 +93,7 @@ useEcho("dashboard", ".RabbitMqLogMessageEvent", (event) => {
 </script>
 
 <template>
+
     <div class="grid auto-rows-min gap-4 md:grid-cols-4">
         <div class="col-span-4 relative overflow-hidden rounded-xl border shadow-lg bg-white">
             <p class="p-3 bg-gray-100 text-black font-bold text-lg flex gap-3 items-center shadow-lg mb-3">
@@ -110,5 +113,6 @@ useEcho("dashboard", ".RabbitMqLogMessageEvent", (event) => {
             </div>
         </div>
     </div>
+
 
 </template>
