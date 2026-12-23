@@ -20,7 +20,7 @@
     ],
 
     "require": {
-        "php": "^8.3",
+        "php": "^8.5",
         "comlaude/laravel-amqp": "^2.3",
         "inertiajs/inertia-laravel": "^3.0",
         "laravel/chisel": "^0.1.0",
