@@ -30,7 +30,7 @@
         "laravel/tinker": "^3.0",
         "laravel/wayfinder": "^0.1.14",
         "m-a-t-t-h/eventstack-bridge-phonetrack": "*",
-        "m-a-t-t-h/eventstack-common": "*",
+        "m-a-t-t-h/eventstack-common": "^0.1.3",
         "php-amqplib/php-amqplib": "^3.8"
     },
     "require-dev": {
