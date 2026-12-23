@@ -5,13 +5,18 @@
     "license": "MIT",
 
     "repositories": [
-        {
-            "type": "path",
-            "url": "../../packages/m-a-t-t-h/eventstack-common"
-        }, {
-            "type": "path",
-            "url":  "../../packages/m-a-t-t-h/eventstack-bridge-phonetrack"
-        }
+        { "type": "path", "url": "../../packages/m-a-t-t-h/eventstack-common*" },
+        { "type": "git", "url": "git@github.com:m-a-t-t-h/eventstack-common.git" },
+        { "type": "path", "url": "../../packages/m-a-t-t-h/eventstack-system-queuerunner*" },
+        { "type": "git", "url": "git@github.com:m-a-t-t-h/eventstack-system-queuerunner.git" },
+        { "type": "path", "url": "../../packages/m-a-t-t-h/eventstack-websockets-broadcast*" },
+        { "type": "git", "url": "git@github.com:m-a-t-t-h/eventstack-bridge-websocketsbroadcast.git" },
+        { "type": "path", "url": "../../packages/m-a-t-t-h/eventstack-system-deployservice*" },
+        { "type": "git", "url": "git@github.com:m-a-t-t-h/eventstack-system-deployservice.git" },
+        { "type": "path", "url": "../../packages/m-a-t-t-h/eventstack-system-heartbeats*" },
+        { "type": "git", "url": "git@github.com:m-a-t-t-h/eventstack-system-heartbeats.git" },
+        { "type": "path", "url": "../../packages/m-a-t-t-h/eventstack-bridge-phonetrack*" },
+        { "type": "git", "url": "git@github.com:m-a-t-t-h/eventstack-bridge-phonetrack.git" }
     ],
 
     "require": {
