@@ -54,7 +54,6 @@ function formatTimestamp(timestamp) {
             </p>
 
             <div class="flex flex-row gap-3 p-3 flex-wrap">
-
                 <div v-for="host in hosts" class="border rounded min-w-50">
                     <div class="bg-neutral-500 text-white rounded p-2">{{ host.hostname }}</div>
                     <div class="m-1 p-0 border flex flex-col" v-for="service in host.services">
@@ -67,8 +66,6 @@ function formatTimestamp(timestamp) {
                 </div>
 
             </div>
-
-
         </div>
     </div>
 
