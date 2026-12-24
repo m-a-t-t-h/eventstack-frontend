@@ -8,26 +8,36 @@ const props = defineProps({
     placements: {type: Object, required: true},
 });
 
-console.log(props.placements);
-
-let placements = reactive(props.placements);
 let hosts = reactive(props.hosts);
-
-console.log(props.hosts);
 
 useEcho("dashboard", ".ServiceStatusUpdateEvent", (event) => {
 
     let drone = event.dto.drone;
     let service = event.dto.service;
     let status = event.dto.status;
+    let hinterval;
 
     console.log(event.dto.timestamp + ":" + drone + ":" + service + ":" + status);
 
     if (hosts[drone].services[service]) {
         hosts[drone].services[service].status = status;
         hosts[drone].services[service].updated_at = event.dto.timestamp;
-    }
-    else {
+
+        if (hinterval) {
+            window.clearTimeout(hinterval)
+            hinterval = null;
+        }
+        requestAnimationFrame(() => {
+            hosts[drone].services[service].just_updated = false;
+            hosts[drone].services[service].just_updated = true;
+        })
+
+        hinterval = window.setTimeout(function () {
+            requestAnimationFrame(() => {
+                hosts[drone].services[service].just_updated = false;
+            })
+        }, 2950);
+    } else {
         console.warn("Service %s not registered on drone %s", service, drone);
     }
 });
@@ -60,7 +70,9 @@ function formatTimestamp(timestamp) {
                         <div class="text-sm  p-1">{{ service.service }}</div>
                         <div class="flex flex-row justify-between">
                             <div class="text-xs p-1">{{ service.status }}</div>
-                            <div class="text-xs p-1">{{ service.updated_at }}</div>
+                            <div class="text-xs p-1 rounded-lg " :class="{ 'animate-bg-flash': service.just_updated===true }">
+                                {{ service.updated_at }}
+                            </div>
                         </div>
                     </div>
                 </div>

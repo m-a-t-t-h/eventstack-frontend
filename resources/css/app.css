@@ -141,3 +141,14 @@
         @apply bg-background text-foreground;
     }
 }
+
+
+@keyframes bg-flash {
+    0%, 100% { background-color: #fff; }
+    0% { background-color: #00ff00; }
+    60% { background-color: #00ff00; }
+}
+
+.animate-bg-flash {
+    animation: bg-flash 3s ease-out;
+}

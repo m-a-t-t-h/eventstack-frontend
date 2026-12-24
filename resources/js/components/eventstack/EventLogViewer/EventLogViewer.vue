@@ -14,6 +14,25 @@ watch(
     },
     {flush: 'post'}
 );
+
+useEcho("dashboard", ".ServiceStatusUpdateEvent", (event) => {
+    let status_class = "";
+    if (event.dto.status === "exit") {
+        status_class = "text-red-500";
+    }
+
+    log_messages.push({
+        timestamp:event.dto.timestamp,
+        hostname: event.dto.drone,
+        text: `<div class="text-xs grid grid-cols-6 gap-0 justify-between w-full">
+                                <div class="flex-1">Service status</div>
+                                <div class="col-span-1"><span class="text-gray-400 pr-1">service</span><span>${event.dto.service}</span></div>
+                                <div class="col-span-1"><span class="text-gray-400 pr-1">drone</span><span>${event.dto.drone}</span></div>
+                                <div class="col-span-1"><span class="text-gray-400 pr-1">status</span><span class="${status_class}">${event.dto.status}</span></div>
+                           </div>`
+    })
+});
+
 useEcho("dashboard", ".RabbitMqLogMessageEvent", (event) => {
 
     let timestamp = event.headers.timestamp_str;
