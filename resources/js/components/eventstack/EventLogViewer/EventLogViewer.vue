@@ -60,7 +60,7 @@ useEcho("dashboard", ".RabbitMqLogMessageEvent", (event) => {
                     timestamp: timestamp,
                     hostname: hostname,
                     text: `<div class='text-xs grid grid-cols-6 gap-0 justify-between w-full'>
-                                <div class='flex-1'>Service startup</div>
+                                <div class='flex-1'>Service status</div>
                                 <div class='col-span-1'><span class='text-gray-400 pr-1'>service</span><span>${body.service}</span></div>
                                 <div class='col-span-1'><span class='text-gray-400 pr-1'>drone</span><span>${body.drone}</span></div>
                                 <div class='col-span-1'><span class='text-gray-400 pr-1'>status</span><span>${body.status}</span></div>

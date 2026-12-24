@@ -1,15 +1,36 @@
 <script setup lang="js">
 
 import {reactive} from "vue";
+import {useEcho} from "@laravel/echo-vue";
 
 const props = defineProps({
     hosts: {type: Object, required: true},
+    placements: {type: Object, required: true},
 });
 
+console.log(props.placements);
 
+let placements = reactive(props.placements);
 let hosts = reactive(props.hosts);
 
-console.log(props.hosts.elfin.services);
+console.log(props.hosts);
+
+useEcho("dashboard", ".ServiceStatusUpdateEvent", (event) => {
+
+    let drone = event.dto.drone;
+    let service = event.dto.service;
+    let status = event.dto.status;
+
+    console.log(event.dto.timestamp + ":" + drone + ":" + service + ":" + status);
+
+    if (hosts[drone].services[service]) {
+        hosts[drone].services[service].status = status;
+        hosts[drone].services[service].updated_at = event.dto.timestamp;
+    }
+    else {
+        console.warn("Service %s not registered on drone %s", service, drone);
+    }
+});
 
 function formatTimestamp(timestamp) {
     const date = new Date(timestamp);
@@ -35,14 +56,13 @@ function formatTimestamp(timestamp) {
             <div class="flex flex-row gap-3 p-3 flex-wrap">
 
                 <div v-for="host in hosts" class="border rounded min-w-50">
-                    <div class="bg-gray-200 p-2">{{ host.hostname }}</div>
+                    <div class="bg-neutral-500 text-white rounded p-2">{{ host.hostname }}</div>
                     <div class="m-1 p-0 border flex flex-col" v-for="service in host.services">
-                        <div class="text-sm bg-red-500 p-1">{{ service.service }}</div>
+                        <div class="text-sm  p-1">{{ service.service }}</div>
                         <div class="flex flex-row justify-between">
                             <div class="text-xs p-1">{{ service.status }}</div>
-                            <div class="text-xs p-1">{{ formatTimestamp(service.updated_at) }}</div>
+                            <div class="text-xs p-1">{{ service.updated_at }}</div>
                         </div>
-                        <div>shutdown commanded</div>
                     </div>
                 </div>
 

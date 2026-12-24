@@ -14,7 +14,6 @@ const props = defineProps({
 let hosts_list = reactive(props.hosts);
 
 useEcho("dashboard", ".RabbitMqLogMessageEvent", (event) => {
-
     let timestamp = event.headers.timestamp_str;
     let hostname = event.headers.hostname;
     let body = event.payload;

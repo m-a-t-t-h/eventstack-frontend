@@ -24,7 +24,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         foreach ($hosts as $host) {
             foreach ($placements as $p) {
                 if ($p["hostname"] === $host["hostname"]) {
-                    $hosts_services[$host["hostname"]][] = $p;
+                    $hosts_services[$host["hostname"]][$p["service"]] = $p;
                 }
             }
         }

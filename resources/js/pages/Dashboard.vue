@@ -69,7 +69,7 @@ function runAction2() {
     <div class="flex h-full flex-1 flex-col gap-9 overflow-x-auto rounded-xl p-3">
 
         <EventLogViewer></EventLogViewer>
-        <DroneServices :hosts></DroneServices>
+        <DroneServices :hosts :placements></DroneServices>
 
         <div v-if="0" class="relative min-h-[100vh] flex-1 rounded-xl border border-sidebar-border/70 md:min-h-min dark:border-sidebar-border">
             <button type="button" @click="runAction1" class="
