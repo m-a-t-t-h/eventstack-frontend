@@ -11,10 +11,7 @@ watch(
     () => log_messages.length,
     () => {
         const el = LogListEl1.value;
-        if (el) {
-            console.log(el.scrollTop, el.scrollHeight)
-            el.scrollTop = el.scrollHeight;
-        }
+        if (el) el.scrollTop = el.scrollHeight;
     },
     {flush: 'post'}
 );
@@ -28,10 +25,9 @@ useEcho("dashboard", ".ServiceStatusUpdateEvent", (event) => {
     log_messages.push({
         timestamp: event.dto.timestamp,
         hostname: event.dto.drone,
-        text: `<div class="text-xs grid grid-cols-6 gap-0 justify-between w-full">
+        text: `<div class="text-xs grid grid-cols-6 gap-0 justify-around w-full">
                                 <div class="flex-1">Service status</div>
                                 <div class="col-span-1"><span class="text-gray-400 pr-1">service</span><span>${event.dto.service}</span></div>
-                                <div class="col-span-1"><span class="text-gray-400 pr-1">drone</span><span>${event.dto.drone}</span></div>
                                 <div class="col-span-1"><span class="text-gray-400 pr-1">status</span><span class="${status_class}">${event.dto.status}</span></div>
                            </div>`
     })
@@ -121,7 +117,7 @@ useEcho("dashboard", ".RabbitMqLogMessageEvent", (event) => {
         <template #content>
 
             <div ref="LogListEl1" class="overflow-y-auto h-full" v-if="1">
-                <div class="grid grid-cols-[0.7fr_0.7fr_10fr] border-t border-dotted p-2 " v-for="item in log_messages" :key="item.id" >
+                <div class="grid grid-cols-[0.7fr_0.7fr_10fr] border-t border-dotted p-2 " v-for="item in log_messages" :key="item.id">
                     <div class="text-xs">{{ item.timestamp.split(" ")[1] }}</div>
                     <div class="text-xs">{{ item.hostname }}</div>
                     <div v-html="item.text"></div>
