@@ -4,7 +4,7 @@ import {dashboard, hosts} from '@/routes';
 import {reactive, ref, watch} from 'vue'
 import {configureEcho, useEcho} from '@laravel/echo-vue'
 import {toast} from 'vue-sonner';
-import HostsList from "@/components/eventstack/Hosts/HostsList.vue";
+import HostsList from "@/components/eventstack/HostsList.vue";
 
 defineOptions({
     layout: {

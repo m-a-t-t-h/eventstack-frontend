@@ -4,7 +4,7 @@ import {dashboard} from '@/routes';
 import {reactive} from 'vue'
 import {configureEcho, useEcho} from '@laravel/echo-vue'
 import {toast} from 'vue-sonner';
-import EventLogViewer from "@/components/eventstack/EventLogViewer/EventLogViewer.vue";
+import EventLogViewer from "@/components/eventstack/EventLogViewer.vue";
 import DroneServices from "@/components/eventstack/DroneServices.vue";
 
 let items = reactive([]);
