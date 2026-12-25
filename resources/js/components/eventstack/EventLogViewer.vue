@@ -2,15 +2,19 @@
 
 import {useEcho} from "@laravel/echo-vue";
 import {reactive, ref, watch} from "vue";
+import CellWrapper from "@/components/eventstack/CellWrapper.vue";
 
 let log_messages = reactive([]);
-const LogListEl = ref(null);
+const LogListEl1 = ref(null);
 
 watch(
     () => log_messages.length,
     () => {
-        const el = LogListEl.value;
-        if (el) el.scrollTop = el.scrollHeight;
+        const el = LogListEl1.value;
+        if (el) {
+            console.log(el.scrollTop, el.scrollHeight)
+            el.scrollTop = el.scrollHeight;
+        }
     },
     {flush: 'post'}
 );
@@ -22,7 +26,7 @@ useEcho("dashboard", ".ServiceStatusUpdateEvent", (event) => {
     }
 
     log_messages.push({
-        timestamp:event.dto.timestamp,
+        timestamp: event.dto.timestamp,
         hostname: event.dto.drone,
         text: `<div class="text-xs grid grid-cols-6 gap-0 justify-between w-full">
                                 <div class="flex-1">Service status</div>
@@ -55,11 +59,11 @@ useEcho("dashboard", ".RabbitMqLogMessageEvent", (event) => {
                 log_messages.push({
                     timestamp: timestamp,
                     hostname: hostname,
-                    text: `<div class='text-xs grid grid-cols-6 gap-0 justify-between w-full'>
-                                <div class='col-span-1'>Heartbeat</div>
-                                <div class='col-span-1'><span class='text-gray-400 pr-1'>load</span><span class="${load_class}">${body.payload.load_1m} / ${body.payload.load_5m} / ${body.payload.load_15m}</span></div>
-                                <div class='col-span-1'><span class='text-gray-400 pr-1'>mem</span>${mem_free}Mb free, ${mem_total} Gb total</div>
-                                <div class='col-span-1'><span class='text-gray-400 pr-1'>uptime</span>${body.payload.uptime_str}</div>
+                    text: `<div class="text-xs grid grid-cols-6 gap-0 justify-between w-full">
+                                <div class="col-span-1">Heartbeat</div>
+                                <div class="col-span-1"><span class="text-gray-400 pr-1">load</span><span class="${load_class}">${body.payload.load_1m} / ${body.payload.load_5m} / ${body.payload.load_15m}</span></div>
+                                <div class="col-span-1"><span class="text-gray-400 pr-1">mem</span>${mem_free}Mb free, ${mem_total} Gb total</div>
+                                <div class="col-span-1"><span class="text-gray-400 pr-1">uptime</span>${body.payload.uptime_str}</div>
                             </div>`
                 });
                 return;
@@ -78,11 +82,11 @@ useEcho("dashboard", ".RabbitMqLogMessageEvent", (event) => {
                 log_messages.push({
                     timestamp: timestamp,
                     hostname: hostname,
-                    text: `<div class='text-xs grid grid-cols-6 gap-0 justify-between w-full'>
-                                <div class='flex-1'>Service status</div>
-                                <div class='col-span-1'><span class='text-gray-400 pr-1'>service</span><span>${body.service}</span></div>
-                                <div class='col-span-1'><span class='text-gray-400 pr-1'>drone</span><span>${body.drone}</span></div>
-                                <div class='col-span-1'><span class='text-gray-400 pr-1'>status</span><span>${body.status}</span></div>
+                    text: `<div class="text-xs grid grid-cols-6 gap-0 justify-between w-full">
+                                <div class="flex-1">Service status</div>
+                                <div class="col-span-1"><span class="text-gray-400 pr-1">service</span><span>${body.service}</span></div>
+                                <div class="col-span-1"><span class="text-gray-400 pr-1">drone</span><span>${body.drone}</span></div>
+                                <div class="col-span-1"><span class="text-gray-400 pr-1">status</span><span>${body.status}</span></div>
                            </div>`
                 });
                 return;
@@ -112,26 +116,17 @@ useEcho("dashboard", ".RabbitMqLogMessageEvent", (event) => {
 </script>
 
 <template>
+    <CellWrapper>
+        <template #title>Event Viewer</template>
+        <template #content>
 
-    <div class="grid auto-rows-min gap-4 md:grid-cols-4">
-        <div class="col-span-4 relative overflow-hidden rounded-xl border shadow-lg bg-white">
-            <p class="p-3 bg-gray-100 text-black font-bold text-lg flex gap-3 items-center shadow-lg mb-3">
-                <svg width="32px" height="32px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M8 12H8.00901M12.0045 12H12.0135M15.991 12H16" stroke="#1C274C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M2 12C2 7.28595 2 4.92893 3.46447 3.46447C4.92893 2 7.28595 2 12 2C16.714 2 19.0711 2 20.5355 3.46447C22 4.92893 22 7.28595 22 12C22 16.714 22 19.0711 20.5355 20.5355C19.0711 22 16.714 22 12 22C7.28595 22 4.92893 22 3.46447 20.5355C2 19.0711 2 16.714 2 12Z" stroke="#1C274C" stroke-width="1.5"/>
-                </svg>
-                Event log
-            </p>
-
-            <div class="max-h-90 min-h-90 overflow-y-scroll grid mx-3 mb-3" ref="LogListEl">
-                <div v-for="item in log_messages" class="grid grid-cols-[1.2fr_1fr_10fr] border-b gap-0 mb-1 p-0">
-                    <div class="text-xs">{{ item.timestamp }}</div>
+            <div ref="LogListEl1" class="overflow-y-auto h-full" v-if="1">
+                <div class="grid grid-cols-[0.7fr_0.7fr_10fr] border-t border-dotted p-2 " v-for="item in log_messages" :key="item.id" >
+                    <div class="text-xs">{{ item.timestamp.split(" ")[1] }}</div>
                     <div class="text-xs">{{ item.hostname }}</div>
                     <div v-html="item.text"></div>
                 </div>
             </div>
-        </div>
-    </div>
-
-
+        </template>
+    </CellWrapper>
 </template>

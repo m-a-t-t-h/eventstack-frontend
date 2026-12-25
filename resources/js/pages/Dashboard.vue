@@ -6,6 +6,8 @@ import {configureEcho, useEcho} from '@laravel/echo-vue'
 import {toast} from 'vue-sonner';
 import EventLogViewer from "@/components/eventstack/EventLogViewer.vue";
 import DroneServices from "@/components/eventstack/DroneServices.vue";
+import DronesList from "@/components/eventstack/DronesList.vue";
+import Cell from "@/components/eventstack/Cell.vue";
 
 let items = reactive([]);
 
@@ -18,7 +20,6 @@ const props = defineProps({
     placements: {type: Array, required: true},
     hosts: {type: Object, required: true},
 });
-
 useEcho("dashboard", "NewDroneJoinedCollectiveEvent", (event) => {
     log_messages.push({
         timestamp: event.timestamp,
@@ -27,7 +28,6 @@ useEcho("dashboard", "NewDroneJoinedCollectiveEvent", (event) => {
     });
     toast.info("New drone joined the collective" + event.host.hostname + " (" + event.host.ip_addr + ")");
 });
-
 useEcho('dashboard', 'JobCompletedEvent', (event) => {
     switch (event.status) {
         case 0: // Success
@@ -56,36 +56,24 @@ async function runAction1() {
     router.post('/dashboard/run-action1')
 }
 
-function runAction2() {
+async function runAction2() {
     items.push({"name": "Job 2 dispatched"})
     router.post('/dashboard/run-action2')
 }
-
 </script>
 
 <template>
     <Head title="Dashboard"/>
 
-    <div class="flex h-full flex-1 flex-col gap-9 overflow-x-auto rounded-xl p-3">
+    <div class="flex min-h-0 h-full flex-1 flex-col gap-3 m-3">
 
-        <EventLogViewer></EventLogViewer>
-        <DroneServices :hosts :placements></DroneServices>
+        <Cell><EventLogViewer/></Cell>
 
-        <div v-if="0" class="relative min-h-[100vh] flex-1 rounded-xl border border-sidebar-border/70 md:min-h-min dark:border-sidebar-border">
-            <button type="button" @click="runAction1" class="
-                border-2 p-3 px-6 m-3 rounded
-                border-r-gray-500 border-b-gray-500
-                 hover:bg-gray-100 hover:cursor-pointer
-                 active:border-gray-600 active:border-r-gray-200 active:border-b-gray-200 active:cursor-none">
-                Run action 1
-            </button>
-            <button type="button" @click="runAction2" class="
-                border-2 p-3 px-6 m-3 rounded
-                border-r-gray-500 border-b-gray-500
-                 hover:bg-gray-100 hover:cursor-pointer
-                 active:border-gray-600 active:border-r-gray-200 active:border-b-gray-200 active:cursor-none">
-                Run action 2
-            </button>
+        <div class="grid auto-rows-min gap-3 md:grid-cols-6 max-h-[50%] min-h-[50%]">
+            <Cell class="col-span-4"><DroneServices :hosts="props.hosts"/></Cell>
+            <Cell class="col-span-2"><DronesList :hosts="props.hosts"/></Cell>
         </div>
+
     </div>
+
 </template>

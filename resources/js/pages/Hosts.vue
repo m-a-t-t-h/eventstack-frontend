@@ -19,7 +19,7 @@ defineOptions({
 
 const props = defineProps({
     hosts: {
-        type: Array,
+        type: Object,
         required: true,
     },
 });
