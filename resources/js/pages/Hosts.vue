@@ -1,10 +1,8 @@
 <script setup lang="js">
 import {Head, router} from '@inertiajs/vue3';
 import {dashboard, hosts} from '@/routes';
-import {reactive, ref, watch} from 'vue'
-import {configureEcho, useEcho} from '@laravel/echo-vue'
-import {toast} from 'vue-sonner';
-import HostsList from "@/components/eventstack/HostsList.vue";
+import DroneServices from "@/components/eventstack/DronesList.vue";
+import DronesList from "@/components/eventstack/DronesList.vue";
 
 defineOptions({
     layout: {
@@ -27,8 +25,8 @@ const props = defineProps({
 </script>
 
 <template>
-    <Head title="Hosts!!"/>
+    <Head title="Hosts"/>
 
-    <HostsList :hosts="props.hosts"></HostsList>
+    <DronesList :hosts="props.hosts"></DronesList>
 
 </template>
