@@ -1,7 +1,7 @@
 /** The drive's state and everything that changes it, shared by the parts of the window. */
 import { computed, onScopeDispose, ref, shallowRef, type InjectionKey } from 'vue';
 import { useDnD, type DnDEvent, type Key } from '@vue-dnd-kit/core';
-import {KINDS, copyEntry, createHome, createTrash, describe, folder, isFolder, items, kindOf, newId, pathTo, sizeOf, snapshot, uniqueName, type Entry, type FileEntry, type FolderEntry,} from './files';
+import {KINDS, copyEntry, createHome, createTrash, describe, folder,  items, kindOf, newId, pathTo, sizeOf, snapshot, uniqueName, type Entry, type FileEntry, type FolderEntry,} from './files';
 
 export type View = 'grid' | 'list';
 export type SortKey = 'manual' | 'name' | 'kind' | 'size' | 'modified';
@@ -75,7 +75,7 @@ export function createDrive() {
 
     // ─── What the view shows ────────────────────────────────────────────────────
 
-    const view = ref<View>('grid');
+    const view = ref<View>('list');
     const sort = ref<{ key: SortKey; dir: 1 | -1 }>({ key: 'manual', dir: 1 });
     /** Sorts by a column, and by the same one again the other way. Sizes and dates start with the biggest, the newest. */
     const sortBy = (key: SortKey) => {
@@ -226,7 +226,7 @@ export function createDrive() {
 
     const newFolder = () => {
         record('New folder', false);
-        const created = folder(uniqueName(current.value.children, 'Untitled folder'));
+        const created = folder(uniqueName(current.value.children, 'Untitled folder'), "folder");
         current.value.children.push(created);
         selection.set([created.id]);
         renaming.value = created.id;

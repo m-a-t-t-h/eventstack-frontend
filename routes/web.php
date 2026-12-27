@@ -15,7 +15,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get("dashboard", [InertiaPageController::class, "loadDashboardPage"])->name("dashboard");
     Route::get("hosts", [InertiaPageController::class, "loadHostsPage"])->name("hosts");
-    Route::get("test", [InertiaPageController::class, "loadTestPage"])->name("test");
+    Route::get("folder-view", [InertiaPageController::class, "loadFolderViewPage"])->name("folder-view");
 
 
 //    Route::post('/dashboard/run-action1', [DashboardActionController::class, 'run1'])->name('dashboard.run-action1');

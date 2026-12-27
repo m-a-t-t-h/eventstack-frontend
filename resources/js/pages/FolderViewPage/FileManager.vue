@@ -108,13 +108,7 @@ const onKeydown = (event: KeyboardEvent) => {
                     </button>
 
                     <nav class="path" aria-label="Path">
-                        <Crumb
-                            v-for="(folder, index) in drive.path.value"
-                            :key="folder.id"
-                            :folder="folder"
-                            :first="index === 0"
-                            :last="index === drive.path.value.length - 1"
-                        />
+                        <Crumb v-for="(folder, index) in drive.path.value" :key="folder.id" :folder="folder" :first="index === 0" :last="index === drive.path.value.length - 1"/>
                     </nav>
 
                     <div class="segmented" role="group" aria-label="View">
@@ -125,13 +119,7 @@ const onKeydown = (event: KeyboardEvent) => {
                             <Glyph name="list"/>
                         </button>
                     </div>
-                    <button
-                        v-if="drive.inTrash.value"
-                        type="button"
-                        class="tool wide"
-                        :disabled="!drive.trash.value.children.length"
-                        @click="drive.emptyTrash"
-                    >
+                    <button v-if="drive.inTrash.value" type="button" class="tool wide" :disabled="!drive.trash.value.children.length" @click="drive.emptyTrash">
                         Empty
                     </button>
                     <button v-else type="button" class="tool new-folder" aria-label="New folder" @click="drive.newFolder">
@@ -151,10 +139,10 @@ const onKeydown = (event: KeyboardEvent) => {
 
                     <!-- Files from the desktop held over the window: where they would go. -->
                     <div v-if="desktop.active.value" class="upload" :class="{ refused: !uploadName }">
-            <span class="upload-pill">
-              <Glyph :name="uploadName ? 'upload' : 'close'"/>
-              {{ uploadName ? `Drop to upload to ${uploadName}` : 'The Trash takes no uploads' }}
-            </span>
+                        <span class="upload-pill">
+                          <Glyph :name="uploadName ? 'upload' : 'close'"/>
+                          {{ uploadName ? `Drop to upload to ${uploadName}` : 'The Trash takes no uploads' }}
+                        </span>
                     </div>
 
                     <div v-show="!desktop.active.value" class="toasts" aria-live="polite">
@@ -182,16 +170,7 @@ const onKeydown = (event: KeyboardEvent) => {
                         <option value="modified">By date</option>
                         <option value="size">By size</option>
                     </select>
-                    <input
-                        v-if="drive.view.value === 'grid'"
-                        v-model.number="zoom"
-                        class="zoom"
-                        type="range"
-                        min="0.75"
-                        max="1.6"
-                        step="0.05"
-                        aria-label="Icon size"
-                    />
+                    <input v-if="drive.view.value === 'grid'" v-model.number="zoom" class="zoom" type="range" min="0.75" max="1.6" step="0.05" aria-label="Icon size"/>
                 </footer>
             </section>
 

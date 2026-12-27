@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { BookOpen, FolderGit2, LayoutGrid } from '@lucide/vue';
+import {BookOpen, FolderGit2, FolderOpen, Laptop, LaptopMinimalCheckIcon, LayoutGrid, Server} from '@lucide/vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -14,9 +14,10 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard } from '@/routes';
+import {dashboard, folderView} from '@/routes';
 import { hosts } from '@/routes';
 import type { NavItem } from '@/types';
+import {LaptopIcon} from "@lucide/vue";
 
 const mainNavItems: NavItem[] = [
     {
@@ -24,15 +25,20 @@ const mainNavItems: NavItem[] = [
         href: dashboard(),
         icon: LayoutGrid,
     },
-
     {
         title: 'Hosts',
         href: hosts(),
-        icon: LayoutGrid,
+        icon: Server,
+    },
+    {
+        title: 'Folders',
+        href: folderView(),
+        icon: FolderOpen,
     },
 ];
 
 const footerNavItems: NavItem[] = [
+    /*
     {
         title: 'Repository',
         href: 'https://github.com/laravel/vue-starter-kit',
@@ -43,6 +49,7 @@ const footerNavItems: NavItem[] = [
         href: 'https://laravel.com/docs/starter-kits#vue',
         icon: BookOpen,
     },
+     */
 ];
 </script>
 

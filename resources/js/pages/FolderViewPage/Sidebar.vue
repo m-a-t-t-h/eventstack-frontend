@@ -31,26 +31,21 @@ const used = computed(() => sizeOf(drive.home.value) + sizeOf(drive.trash.value)
 
 <template>
   <nav class="sidebar" aria-label="Places">
-    <div class="brand">
-      <span class="logo"><Glyph name="drive" /></span>
-      EventStack
-    </div>
 
-    <h3 v-if="0" class="heading">Locations</h3>
+
+    <h3 v-if="1" class="heading">Locations</h3>
     <TransitionGroup tag="div" name="tree" class="tree">
       <SidebarRow v-for="{ folder, depth } in rows" :key="folder.id" :folder="folder" :depth="depth" :glyph="depth ? undefined : 'drive'" :expandable="folder.children.some(isFolder)" :expanded="expanded.has(folder.id)" @toggle="toggle(folder.id)"/>
     </TransitionGroup>
     <SidebarRow :folder="drive.trash.value" glyph="info" :count="drive.trash.value.children.length" />
 
-      <!--
-      <h3 class="heading">Favorites</h3>
+      <h3 class="heading">Favourites</h3>
       <Favorites />
 
     <div class="storage">
       <div class="meter"><span :style="{ width: `${Math.max(2, (used / QUOTA) * 100)}%` }" /></div>
       {{ formatSize(used) }} of {{ formatSize(QUOTA) }} used
     </div>
-    -->
 
 
   </nav>

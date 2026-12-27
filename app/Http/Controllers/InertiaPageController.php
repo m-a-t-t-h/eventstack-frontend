@@ -48,12 +48,12 @@ class InertiaPageController extends Controller
         return Inertia::render("Hosts", ["hosts" => $hosts]);
     }
 
-    public function loadTestPage()
+    public function loadFolderViewPage()
     {
         $tree = [
 
         ];
 
-        return Inertia::render("TestPage", []);
+        return Inertia::render("FolderViewPage", []);
     }
 }

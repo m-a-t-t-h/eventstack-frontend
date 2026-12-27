@@ -21,7 +21,7 @@ const grid = computed(() => drive.view.value === 'grid');
 const { items } = makeSortableList(list, {
   items: drive.entries,
   group: 'files',
-  strategy: () => (grid.value ? 'grid' : 'vertical'),
+  strategy: () => (grid.value ? 'grid' : 'list'),
   // Sorted by a column, the column decides the order: drags only go into folders.
   sort: () => drive.sort.value.key === 'manual',
   // The other picked files wait in place until the drop, as in Finder.
@@ -176,57 +176,38 @@ const onFocusin = (event: FocusEvent) => {
   if (id) focusId.value = id;
 };
 
-// ─── The list's header ────────────────────────────────────────────────────────
 
-const COLUMNS: Array<{ key: SortKey; label: string }> = [
-  { key: 'name', label: 'Name' },
-  { key: 'modified', label: 'Date modified' },
-  { key: 'size', label: 'Size' },
-  { key: 'kind', label: 'Kind' },
-];
+// ---- The list's header, depending on what the folder type is
+
+type Column = { key: SortKey; name: string };
+const COLUMNS: Record<string, Column[]> = {
+    "folder": [
+        { key: 'name', name: 'Name' },
+        { key: 'modified', name: 'Date modified' },
+        { key: 'size', name: 'Size' },
+        { key: 'kind', name: 'Kind' },
+    ],
+    "folder-services": [
+        { key: 'name', name: 'Name' },
+        { key: 'modified', name: 'Date modified' },
+        { key: 'size', name: 'Size' },
+        { key: 'kind', name: 'Kind' },
+    ],
+};
+
 </script>
 
 <template>
-  <div
-    ref="area"
-    class="area"
-    :class="{ icons: grid }"
-    @pointerdown.capture="onPress"
-    @contextmenu.prevent="openMenu({ x: $event.clientX, y: $event.clientY })"
-  >
+  <div ref="area" class="area" :class="{ icons: grid }" @pointerdown.capture="onPress" @contextmenu.prevent="openMenu({ x: $event.clientX, y: $event.clientY })">
     <div v-if="!grid && items.length" class="columns">
-      <button
-        v-for="column in COLUMNS"
-        :key="column.key"
-        type="button"
-        class="column"
-        :class="[column.key, { sorted: drive.sort.value.key === column.key }]"
-        @click="drive.sortBy(column.key)"
-      >
-        {{ column.label }}
+      <button v-for="column in COLUMNS['folder']" :key="column.key" type="button" class="column" :class="[column.key, { sorted: drive.sort.value.key === column.key }]" @click="drive.sortBy(column.key)">
+        {{ column.name }}
         <Glyph v-if="drive.sort.value.key === column.key" :name="drive.sort.value.dir === 1 ? 'up' : 'down'" class="arrow" />
       </button>
     </div>
 
-    <ul
-      ref="list"
-      class="entries"
-      role="listbox"
-      aria-multiselectable="true"
-      :aria-label="drive.current.value.name"
-      @keydown="onKeydown"
-      @focusin="onFocusin"
-    >
-      <component
-        :is="grid ? FileTile : FileRow"
-        v-for="entry in items"
-        :key="entry.id"
-        :entry="entry"
-        :tabbable="entry.id === tabStop"
-        @pick="(event: MouseEvent) => pick(entry, event)"
-        @open="openEntry(entry)"
-        @menu="(event: MouseEvent) => openMenu({ x: event.clientX, y: event.clientY }, entry)"
-      />
+    <ul ref="list" class="entries" role="listbox" aria-multiselectable="true" :aria-label="drive.current.value.name" @keydown="onKeydown" @focusin="onFocusin">
+      <component :is="grid ? FileTile : FileRow" v-for="entry in items" :key="entry.id" :entry="entry" :tabbable="entry.id === tabStop" @pick="(event: MouseEvent) => pick(entry, event)" @open="openEntry(entry)" @menu="(event: MouseEvent) => openMenu({ x: event.clientX, y: event.clientY }, entry)"/>
     </ul>
 
     <div v-if="!items.length" class="empty">
@@ -256,7 +237,7 @@ const COLUMNS: Array<{ key: SortKey; label: string }> = [
 @keyframes show {
   from {
     opacity: 0;
-    translate: 0 6px;
+    translate: 0 16px;
   }
 }
 

@@ -17,6 +17,17 @@ export interface FileEntry {
 export interface FolderEntry {
     kind: 'folder';
     id: string;
+    type: string;
+    name: string;
+    modified: number;
+    /** Folders and files, in the order the manual arrangement shows them. */
+    children: Entry[];
+    origin?: string;
+}
+
+export interface TestNodeEntry {
+    kind: 'testnode';
+    id: string;
     name: string;
     modified: number;
     /** Folders and files, in the order the manual arrangement shows them. */
@@ -32,6 +43,7 @@ export const isFolder = (entry: Entry): entry is FolderEntry => entry.kind === '
 
 export type Kind =
     | 'folder'
+    | 'testnode'
     | 'image'
     | 'pdf'
     | 'document'
@@ -59,6 +71,7 @@ const EXTENSIONS: Record<string, Kind> = {
 
 /** What the Kind column says, and the colour of the file's badge. */
 export const KINDS: Record<Kind, { label: string; color: string }> = {
+    testnode: {label: "TestNode", color: "#ff00ff"},
     folder: {label: 'Folder', color: '#3b82f6'},
     image: {label: 'Image', color: '#ec4899'},
     pdf: {label: 'PDF document', color: '#ef4444'},
@@ -75,6 +88,7 @@ export const KINDS: Record<Kind, { label: string; color: string }> = {
 
 export const extension = (name: string): string => (name.includes('.') ? name.split('.').pop()!.toLowerCase() : '');
 
+//export const kindOf = (entry: Entry): Kind => (isFolder(entry) ? 'folder' : (EXTENSIONS[extension(entry.name)] ?? 'other'));
 export const kindOf = (entry: Entry): Kind => (isFolder(entry) ? 'folder' : (EXTENSIONS[extension(entry.name)] ?? 'other'));
 
 // ─── The sample drive ───────────────────────────────────────────────────────────
@@ -96,8 +110,17 @@ const file = (name: string, size: number, modified: number): FileEntry => ({
     modified
 });
 
-export const folder = (name: string, children: Entry[] = [], modified = Date.now()): FolderEntry => ({
+export const folder = (name: string, type: string, children: Entry[] = [], modified = Date.now()): FolderEntry => ({
     kind: 'folder',
+    id: newId(),
+    type,
+    name,
+    modified,
+    children,
+});
+
+export const testnode = (name: string, children: Entry[] = [], modified = Date.now()): TestNodeEntry => ({
+    kind: 'testnode',
     id: newId(),
     name,
     modified,
@@ -106,102 +129,31 @@ export const folder = (name: string, children: Entry[] = [], modified = Date.now
 
 
 export const createHome = (): FolderEntry =>
-
-    folder("Collectives", [
-
-        folder('Demo', [
-            folder("Drones", [
-                folder("elfin", [
-                    folder("System services", [
-                        folder("queuerunner-main", []),
-                        folder("supervisor"),
-                        folder("websockets-bridge"),
-                        folder("heartbeats"),
-                        folder("service-status-updates"),
-                    ]),
-                    folder("User services", []),
+    folder("Collective", "folder", [
+        folder("Drones","folder",  [
+            folder("elfin", "drone", [
+                folder("Services","folder",  [
+                    folder("queuerunner-main", "service", []),
+                    folder("supervisor", "service"),
+                    folder("websockets-bridge", "service"),
+                    folder("heartbeats", "service"),
+                    folder("service-status-updates", "service"),
                 ]),
-                folder("athena", []),
-                folder("worker-11", []),
-                folder("worker-12", []),
-                folder("worker-13", []),
             ]),
-
-            folder("System Services", [
-                folder("queuerunner-main"),
-                folder("websockets-bridge"),
-                folder("heartbeats"),
-                folder("service-status-updates"),
-            ]),
-
-            folder("User Services", []),
-
-            folder("Deployments", []),
+            folder("athena", "drone", []),
+            folder("worker-11", "drone", []),
+            folder("worker-12", "drone", []),
+            folder("worker-13", "drone", []),
         ]),
-
-        folder('Production', [
-            folder("Drones", [
-                folder("elfin", [
-                    folder("System services", [
-                        folder("queuerunner-main", []),
-                        folder("supervisor"),
-                        folder("websockets-bridge"),
-                        folder("heartbeats"),
-                        folder("service-status-updates"),
-                    ]),
-                    folder("User services", []),
-                ]),
-                folder("athena", []),
-                folder("worker-11", []),
-                folder("worker-12", []),
-                folder("worker-13", []),
-            ]),
-
-            folder("System Services", [
-                folder("queuerunner-main"),
-                folder("websockets-bridge"),
-                folder("heartbeats"),
-                folder("service-status-updates"),
-            ]),
-
-            folder("User Services", []),
-
-            folder("Deployments", []),
+        folder("System Services", "folder", [
+            folder("queuerunner-main", "service"),
+            folder("websockets-bridge", "service"),
+            folder("heartbeats", "service"),
+            folder("service-status-updates", "service"),
         ]),
-
-
-        /*
-        folder('Documents', [
-            folder('Invoices', [file('invoice-2026-09.pdf', 64_200, ago(32)), file('invoice-2026-10.pdf', 61_900, ago(2, 3))], ago(2, 3)),
-            folder('Contracts', [file('lease-agreement.pdf', 412_000, ago(140))], ago(140)),
-            file('Quarterly report.docx', 96_200, ago(0, 2)),
-            file('Budget 2026.xlsx', 48_500, ago(1, 5)),
-            file('Roadmap.key', 2_400_000, ago(3)),
-            file('Meeting notes.md', 3_100, ago(0, 5)),
-            file('Resume.pdf', 182_000, ago(41)),
-            file('Cover letter.docx', 21_000, ago(41)),
-            file('Expenses.csv', 9_400, ago(6)),
-            file('Pitch deck.pptx', 5_800_000, ago(9)),
-            file('Tax return 2025.pdf', 338_000, ago(73)),
-            file('Scan.png', 1_240_000, ago(1, 9)),
-        ], ago(0, 2)),
-        folder('Photos', [
-            folder('Iceland', [file('Glacier.jpg', 4_100_000, ago(90)), file('Aurora.jpg', 3_600_000, ago(90)), file('Black beach.jpg', 3_900_000, ago(89))], ago(89)),
-            file('Sunset.jpg', 2_900_000, ago(12)),
-            file('Portrait.heic', 1_800_000, ago(4)),
-            file('Garden.jpg', 3_200_000, ago(18)),
-            file('Cat.png', 870_000, ago(1, 2)),
-        ], ago(1, 2)),
-        folder('Projects', [
-            folder('Website', [file('index.html', 6_400, ago(7)), file('styles.css', 4_900, ago(7)), file('App.vue', 2_300, ago(0, 1))], ago(0, 1)),
-            file('logo.svg', 9_800, ago(25)),
-            file('site-backup.zip', 12_400_000, ago(60)),
-            file('Demo.mov', 48_000_000, ago(9)),
-        ], ago(0, 1)),
-        file('README.md', 2_048, ago(30)),
-         */
-    ])
-;
+        folder("User Services", "folder", []),
+        folder("Deployments", "folder", []),
+    ]);
 
 export const TRASH = 'trash';
 

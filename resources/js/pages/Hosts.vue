@@ -1,8 +1,8 @@
 <script setup lang="js">
-import {Head, router} from '@inertiajs/vue3';
-import {dashboard, hosts} from '@/routes';
-import DroneServices from "@/components/eventstack/DronesList.vue";
+import {Head} from '@inertiajs/vue3';
+import {hosts} from '@/routes';
 import DronesList from "@/components/eventstack/DronesList.vue";
+import {DnDProvider} from "@vue-dnd-kit/core";
 
 defineOptions({
     layout: {
@@ -27,6 +27,7 @@ const props = defineProps({
 <template>
     <Head title="Hosts"/>
 
-    <DronesList :hosts="props.hosts"></DronesList>
-
+        <div class="p-3">
+        <DronesList :hosts="props.hosts"></DronesList>
+        </div>
 </template>
