@@ -129,23 +129,44 @@ export const testnode = (name: string, children: Entry[] = [], modified = Date.n
 
 
 export const createHome = (): FolderEntry =>
-    folder("Collective", "folder", [
-        folder("Drones","folder",  [
+    folder("EventStack", "folder", [
+        folder("Drones", "drones", [
             folder("elfin", "drone", [
-                folder("Services","folder",  [
-                    folder("queuerunner-main", "service", []),
-                    folder("supervisor", "service"),
-                    folder("websockets-bridge", "service"),
-                    folder("heartbeats", "service"),
-                    folder("service-status-updates", "service"),
+                folder("Services", "services", [
+                    folder("heartbeats", "service", [folder("Logs", "logs")]),
+                    folder("queuerunner-main", "service", [folder("Logs", "logs")]),
+                    folder("service-status-updates", "service", [folder("Logs", "logs")]),
+                    folder("supervisor", "service", [folder("Logs", "logs")]),
+                    folder("websockets-bridge", "service", [folder("Logs", "logs")]),
                 ]),
+                folder("Logs", "logs"),
             ]),
-            folder("athena", "drone", []),
-            folder("worker-11", "drone", []),
-            folder("worker-12", "drone", []),
-            folder("worker-13", "drone", []),
+            folder("athena", "drone", [
+                folder("Services", "services", [
+                    folder("supervisor", "service"),
+                ]),
+                folder("Logs", "folder"),
+            ]),
+            folder("worker-11", "drone", [
+                folder("Services", "services", [
+                    folder("supervisor", "service"),
+                ]),
+                folder("Logs", "folder"),
+            ]),
+            folder("worker-12", "drone", [
+                folder("Services", "services", [
+                    folder("supervisor", "service"),
+                ]),
+                folder("Logs", "folder"),
+            ]),
+            folder("worker-13", "drone", [
+                folder("Services", "services", [
+                    folder("supervisor", "service"),
+                ]),
+                folder("Logs", "folder"),
+            ]),
         ]),
-        folder("System Services", "folder", [
+        folder("System Services", "services", [
             folder("queuerunner-main", "service"),
             folder("websockets-bridge", "service"),
             folder("heartbeats", "service"),
@@ -159,7 +180,7 @@ export const TRASH = 'trash';
 
 /** The Trash is a folder outside the tree; what is in it remembers where it came from. */
 export const createTrash = (home: FolderEntry): FolderEntry => ({
-    ...folder('Trash', [{...file('Old draft.docx', 18_300, ago(8)), origin: home.children[0]!.id}]),
+    ...folder('Trash', "trash", []),
     id: TRASH,
 });
 

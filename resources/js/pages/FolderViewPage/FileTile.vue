@@ -14,18 +14,7 @@ const { selected, isOpen, gulps, renaming } = useFileItem(el, () => props.entry)
 </script>
 
 <template>
-  <li
-    ref="el"
-    class="tile"
-    :class="{ selected, open: isOpen }"
-    :data-id="entry.id"
-    role="option"
-    :aria-selected="selected"
-    :tabindex="tabbable ? 0 : -1"
-    @click="emit('pick', $event)"
-    @dblclick="emit('open')"
-    @contextmenu.prevent.stop="emit('menu', $event)"
-  >
+  <li ref="el" class="tile" :class="{ selected, open: isOpen }" :data-id="entry.id" role="option" :aria-selected="selected" :tabindex="tabbable ? 0 : -1" @click="emit('pick', $event)" @dblclick="emit('open')" @contextmenu.prevent.stop="emit('menu', $event)">
     <span class="thumb"><FileIcon :entry="entry" :open="isOpen" :gulps="gulps" /></span>
     <RenameField v-if="renaming" :entry="entry" class="field" @done="el?.focus()" />
     <span v-else class="name" :title="entry.name">{{ entry.name }}</span>

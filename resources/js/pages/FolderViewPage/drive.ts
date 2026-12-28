@@ -32,7 +32,7 @@ export function createDrive() {
     const trash = ref(createTrash(home.value));
 
     /** Folder ids, in the sidebar's order. */
-    const favorites = ref(home.value.children.slice(0, 3).map((entry) => entry.id));
+    const favorites = ref([]);
 
     // ─── Where we are ───────────────────────────────────────────────────────────
 
