@@ -1,7 +1,24 @@
 /** The drive's state and everything that changes it, shared by the parts of the window. */
-import { computed, onScopeDispose, ref, shallowRef, type InjectionKey } from 'vue';
-import { useDnD, type DnDEvent, type Key } from '@vue-dnd-kit/core';
-import {KINDS, copyEntry, createHome, createTrash, describe, folder,  items, kindOf, newId, pathTo, sizeOf, snapshot, uniqueName, type Entry, type FileEntry, type FolderEntry,} from './files';
+import {computed, type InjectionKey, onScopeDispose, ref, shallowRef} from 'vue';
+import {type DnDEvent, type Key, useDnD} from '@vue-dnd-kit/core';
+import {
+    copyEntry,
+    createHome,
+    createTrash,
+    describe,
+    type Entry,
+    type FileEntry,
+    folder,
+    type FolderEntry,
+    items,
+    kindOf,
+    KINDS,
+    newId,
+    pathTo,
+    sizeOf,
+    snapshot,
+    uniqueName,
+} from './files';
 
 export type View = 'grid' | 'list';
 export type SortKey = 'manual' | 'name' | 'kind' | 'size' | 'modified';
@@ -18,7 +35,7 @@ export interface DropPlace {
 const THUMBNAIL = /^image\/(png|jpe?g|gif|webp|avif|svg\+xml)$/;
 
 const COMPARE: Record<Exclude<SortKey, 'manual'>, (a: Entry, b: Entry) => number> = {
-    name: (a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }),
+    name: (a, b) => a.name.localeCompare(b.name, 'en', {numeric: true}),
     kind: (a, b) => KINDS[kindOf(a)].label.localeCompare(KINDS[kindOf(b)].label) || COMPARE.name(a, b),
     size: (a, b) => sizeOf(a) - sizeOf(b),
     modified: (a, b) => a.modified - b.modified,
@@ -27,26 +44,19 @@ const COMPARE: Record<Exclude<SortKey, 'manual'>, (a: Entry, b: Entry) => number
 const copyName = (name: string) => name.replace(/(\.\w+)?$/, ' copy$1');
 
 export function createDrive() {
-    const { selection, active } = useDnD();
+    const {selection, active} = useDnD();
     const home = ref(createHome());
     const trash = ref(createTrash(home.value));
-
-    /** Folder ids, in the sidebar's order. */
     const favorites = ref([]);
-
-    // ─── Where we are ───────────────────────────────────────────────────────────
-
-    const find = (id: string): FolderEntry | undefined => (id === trash.value.id ? trash.value : pathTo(home.value, id).at(-1));
     const currentId = ref(home.value.children[0]!.id);
+    const currentDrone = ref<FolderEntry | null>(null);
     const current = computed(() => find(currentId.value) ?? home.value);
     const inTrash = computed(() => current.value.id === trash.value.id);
     const path = computed(() => (inTrash.value ? [trash.value] : pathTo(home.value, current.value.id)));
-
+    const find = (id: string): FolderEntry | undefined => (id === trash.value.id ? trash.value : pathTo(home.value, id).at(-1));
     const history = ref<string[]>([]);
     const future = ref<string[]>([]);
-    /** Folder being renamed, inline. */
     const renaming = ref<string | null>(null);
-
     const go = (id: string) => {
         currentId.value = id;
         renaming.value = null;
@@ -56,12 +66,17 @@ export function createDrive() {
         if (target.id === currentId.value) return;
         history.value.push(currentId.value);
         future.value = [];
+
+        if (target.type === "drone") {
+            currentDrone.value = target;
+            console.log("Set current drone to [" + target.name + "]");
+        }
+
         go(target.id);
     };
-    /** Steps through the history, past folders that are gone meanwhile. */
     const step = (from: string[], to: string[]) => {
         let id: string | undefined;
-        while ((id = from.pop()) && !find(id));
+        while ((id = from.pop()) && !find(id)) ;
         if (!id) return;
         to.push(currentId.value);
         go(id);
@@ -72,24 +87,18 @@ export function createDrive() {
         const parent = path.value.at(-2);
         if (parent) open(parent);
     };
-
-    // ─── What the view shows ────────────────────────────────────────────────────
-
     const view = ref<View>('list');
-    const sort = ref<{ key: SortKey; dir: 1 | -1 }>({ key: 'manual', dir: 1 });
-    /** Sorts by a column, and by the same one again the other way. Sizes and dates start with the biggest, the newest. */
+    const sort = ref<{ key: SortKey; dir: 1 | -1 }>({key: 'manual', dir: 1});
     const sortBy = (key: SortKey) => {
-        const { value } = sort;
-        sort.value = value.key === key ? { key, dir: value.dir === 1 ? -1 : 1 } : { key, dir: key === 'size' || key === 'modified' ? -1 : 1 };
+        const {value} = sort;
+        sort.value = value.key === key ? {key, dir: value.dir === 1 ? -1 : 1} : {
+            key,
+            dir: key === 'size' || key === 'modified' ? -1 : 1
+        };
     };
-
-    /**
-     * The open folder's entries: the grid's `items`. Sorted by a column, folders first;
-     * the library writes each drop back through `set`.
-     */
     const entries = computed<Entry[]>({
         get: () => {
-            const { key, dir } = sort.value;
+            const {key, dir} = sort.value;
             const children = current.value.children;
             if (key === 'manual') return children;
             return [...children].sort((a, b) => Number(isFolder(b)) - Number(isFolder(a)) || dir * COMPARE[key](a, b));
@@ -106,15 +115,21 @@ export function createDrive() {
         trash: FolderEntry;
         favorites: string[];
     }
+
     const undos = shallowRef<Saved[]>([]);
     /** The toast: the last change, with Undo. `key` restarts its timer. */
     const notice = ref<{ text: string; undo: boolean; key: number } | null>(null);
     let notices = 0;
-    const notify = (text: string, undo = false) => (notice.value = { text, undo, key: ++notices });
+    const notify = (text: string, undo = false) => (notice.value = {text, undo, key: ++notices});
 
     /** Called before every change: Undo goes back to this. */
     const record = (text: string, toast = true) => {
-        undos.value = [...undos.value, { text, home: snapshot(home.value), trash: snapshot(trash.value), favorites: [...favorites.value] }];
+        undos.value = [...undos.value, {
+            text,
+            home: snapshot(home.value),
+            trash: snapshot(trash.value),
+            favorites: [...favorites.value]
+        }];
         if (toast) notify(text, true);
     };
     const undo = () => {
@@ -178,7 +193,10 @@ export function createDrive() {
     };
 
     /** A copy beside the original, "Budget copy.xlsx": Alt-drag in the grid, Duplicate. */
-    const duplicateOf = (entry: Entry): Entry => ({ ...copyEntry(entry), name: uniqueName(current.value.children, copyName(entry.name)) });
+    const duplicateOf = (entry: Entry): Entry => ({
+        ...copyEntry(entry),
+        name: uniqueName(current.value.children, copyName(entry.name))
+    });
 
     const duplicate = (list: Entry[]) => {
         record(`Duplicated ${describe(list)}`);
@@ -241,7 +259,7 @@ export function createDrive() {
         const added = files.map((file): FileEntry => {
             const url = THUMBNAIL.test(file.type) ? URL.createObjectURL(file) : undefined;
             if (url) urls.push(url);
-            return { kind: 'file', id: newId(), name: file.name, size: file.size, modified: file.lastModified, url };
+            return {kind: 'file', id: newId(), name: file.name, size: file.size, modified: file.lastModified, url};
         });
         put(target, added, current.value);
         if (target.id === current.value.id) selection.set(added.map((entry) => entry.id));
@@ -270,7 +288,7 @@ export function createDrive() {
     const uploadTarget = ref<string | null>(null);
 
     return {
-        home, trash, current, currentId, inTrash, path, find, isTrash,
+        home, trash, current, currentId, currentDrone, inTrash, path, find, isTrash,
         history, future, open, back, forward, up,
         view, sort, sortBy, entries, selected, renaming,
         undos, notice, notify, record, undo,

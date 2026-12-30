@@ -1,128 +1,142 @@
 <script setup lang="js">
-
 import {useEcho} from "@laravel/echo-vue";
 import {reactive, ref, watch} from "vue";
-import CellWrapper from "@/components/eventstack/CellWrapper.vue";
+
+//const drive = inject(DRIVE);
+const props = defineProps({
+    entry: Object,
+    drone: String,
+    service: String
+});
+
+console.log("EventLog: drone [" + props.drone + "] service [" + props.service + "]");
 
 let log_messages = reactive([]);
-const LogListEl1 = ref(null);
+const EventLogListRef = ref(null);
+
+const cols = [
+    {key: 'timestamp', name: 'Timestamp'},
+    {key: 'hostname', name: 'Drone'},
+    {key: 'service', name: 'Service'},
+    {key: 'status', name: 'Status'},
+]
 
 watch(
     () => log_messages.length,
     () => {
-        const el = LogListEl1.value;
+        const el = EventLogListRef.value;
         if (el) el.scrollTop = el.scrollHeight;
     },
     {flush: 'post'}
 );
 
-useEcho("dashboard", ".ServiceStatusUpdateEvent", (event) => {
-    let status_class = "";
-    if (event.dto.status === "exit") {
-        status_class = "text-red-500";
+const process_message = (event, source) => {
+
+    let filter_drone = props.drone;
+    let filter_service = props.service;
+    let event_drone = event.hostname;
+    let event_service = event.payload.service;
+
+    console.log("drone: [%s][%s] service: [%s][%s]", filter_drone, event_drone, filter_service, event_service)
+
+    if (filter_drone && event.hostname !== filter_drone) return;
+    if (filter_service && event.payload.service !== filter_service) return;
+
+    let status = event.payload.status;
+    let renderer = null;
+    if (event.payload.service === "heartbeat") {
+        let vitals = JSON.parse(event.payload.status);
+        renderer = () =>
+            /* @bug Class references for elements defined here don't work. Probably tree-shaking removing the CSS. */
+            `<div class="flex flex-row justify-between w-full">
+                        <div class="">${vitals.load_1m} / ${vitals.load_5m} / ${vitals.load_15m}</div>
+                        <div class="">${vitals.mem_free}</div>
+                        <div class="">${vitals.uptime_str}</div>
+                     </div>`
     }
 
     log_messages.push({
-        timestamp: event.dto.timestamp,
-        hostname: event.dto.drone,
-        text: `<div class="text-xs grid grid-cols-6 gap-0 justify-around w-full">
-                                <div class="flex-1">Service status</div>
-                                <div class="col-span-1"><span class="text-gray-400 pr-1">service</span><span>${event.dto.service}</span></div>
-                                <div class="col-span-1"><span class="text-gray-400 pr-1">status</span><span class="${status_class}">${event.dto.status}</span></div>
-                           </div>`
-    })
-});
-
-useEcho("dashboard", ".RabbitMqLogMessageEvent", (event) => {
-
-    let timestamp = event.headers.timestamp_str;
-    let hostname = event.headers.hostname;
-    let body = event.payload;
-    let cls;
-
-    if (body.hasOwnProperty("event")) {
-        switch (body.event.toLowerCase()) {
-            case "heartbeat":
-                cls = "text-green-500";
-                if (body.payload.load_1m > 1) cls = "text-amber-500";
-                if (body.payload.load_1m > 2) cls = "text-red-500";
-
-                let mem_free = parseInt(body.payload.mem_free / 1024 / 1024);
-                let mem_total = parseInt(body.payload.mem_total / 1024 / 1024 / 1024);
-
-                let load_class = body.payload.load_1m > 2 ? "p-1 bg-red-300 text-neutral-900" : body.payload.load_1m > 1 ? "p-1 bg-amber-300" : "text-neutral-800";
-
-                log_messages.push({
-                    timestamp: timestamp,
-                    hostname: hostname,
-                    text: `<div class="text-xs grid grid-cols-6 gap-0 justify-between w-full">
-                                <div class="col-span-1">Heartbeat</div>
-                                <div class="col-span-1"><span class="text-gray-400 pr-1">load</span><span class="${load_class}">${body.payload.load_1m} / ${body.payload.load_5m} / ${body.payload.load_15m}</span></div>
-                                <div class="col-span-1"><span class="text-gray-400 pr-1">mem</span>${mem_free}Mb free, ${mem_total} Gb total</div>
-                                <div class="col-span-1"><span class="text-gray-400 pr-1">uptime</span>${body.payload.uptime_str}</div>
-                            </div>`
-                });
-                return;
-
-            case "startup":
-                cls = "";
-                switch (body.status) {
-                    case "initialising":
-                        break;
-                    case "started":
-                        break;
-                    default:
-                        cls = "text-red-500";
-                        break;
-                }
-                log_messages.push({
-                    timestamp: timestamp,
-                    hostname: hostname,
-                    text: `<div class="text-xs grid grid-cols-6 gap-0 justify-between w-full">
-                                <div class="flex-1">Service status</div>
-                                <div class="col-span-1"><span class="text-gray-400 pr-1">service</span><span>${body.service}</span></div>
-                                <div class="col-span-1"><span class="text-gray-400 pr-1">drone</span><span>${body.drone}</span></div>
-                                <div class="col-span-1"><span class="text-gray-400 pr-1">status</span><span>${body.status}</span></div>
-                           </div>`
-                });
-                return;
-
-        }
-    }
-
-    // ---- Ignore anything specifically JSON
-    //
-    if (event.headers.hasOwnProperty("content_type") && event.headers["content_type"] === "application/json") return;
-    if (event.payload.hasOwnProperty("event")) return;
-
-    log_messages.push({
-        timestamp: timestamp,
-        hostname: hostname,
-        text: "<div class='text-xs w-full'>" + body + "</div>"
+        timestamp: event.headers.timestamp_str.split(" ")[1],
+        hostname: event.headers.hostname,
+        service: event.payload.service,
+        status: event.payload.status,
+        renderer,
     });
+}
 
-    switch (event.payload.event) {
-        case "Heartbeat":
-            log_messages.push({timestamp: event.timestamp, hostname: event.host.hostname, text: "Heartbeat"});
-            break;
-
-    }
+useEcho("dashboard", ".ServiceStatusUpdateEvent", (event) => {
+    process_message(event, "ServiceStatusUpdateEvent");
 });
+
+window.setInterval(function () {
+    log_messages.push({
+        timestamp: new Date().toLocaleTimeString("en-GB", {hour12: false}),
+        hostname: "-- Mark --",
+        service: "",
+        status: ""
+    });
+}, 5000)
 
 </script>
 
 <template>
-    <CellWrapper>
-        <template #title>Event Viewer</template>
-        <template #content>
 
-            <div ref="LogListEl1" class="overflow-y-auto h-full" v-if="1">
-                <div class="grid grid-cols-[0.7fr_0.7fr_10fr] border-t border-dotted p-2 " v-for="item in log_messages" :key="item.id">
-                    <div class="text-xs">{{ item.timestamp.split(" ")[1] }}</div>
-                    <div class="text-xs">{{ item.hostname }}</div>
-                    <div v-html="item.text"></div>
-                </div>
-            </div>
-        </template>
-    </CellWrapper>
+    <div ref="EventLogListRef" class="relative max-h-full overflow-y-scroll">
+        <div class="columns w-full ggrid fixed">
+            <button v-for="column in cols" :key="column.key" type="button" class="column">
+                {{ column.name }}
+            </button>
+        </div>
+
+        <div v-for="item in log_messages" :key="item.id" class="ggrid contents w-full min-h-0">
+            <div class="cell">{{ item.timestamp }}</div>
+            <div class="cell">{{ item.hostname }}</div>
+            <div class="cell" :class="item.service">{{ item.service }}</div>
+            <div v-if="item.renderer" class="cell" :class="item.service" v-html="item.renderer()"/>
+            <div v-else class="cell" :class="['item.service', 'item.status']">{{ item.status }}</div>
+        </div>
+    </div>
+    <div class="hbr"><div class="l"></div><div class="u"></div><div class="m"></div></div>
 </template>
+
+<style scoped>
+@reference "../../../css/app.css";
+
+.ggrid {
+    display:               grid;
+    grid-template-columns: 100px 100px 200px minmax(0, 1fr);
+
+    font-family:           "DM Mono", monospace;
+    font-weight:           200;
+    font-style:            normal;
+}
+
+.columns {
+    position:      fixed;
+    z-index:       0;
+    padding:       0;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 9%, transparent);
+    background:    color-mix(in srgb, currentColor 20%, Canvas);
+}
+
+.column {
+    display:      flex;
+    align-items:  center;
+    height:       30px;
+    padding:      0;
+    padding-left: 12px;
+    border:       0;
+    background:   none;
+    color:        inherit;
+    font:         600 11.5px/1 system-ui, sans-serif;
+    white-space:  nowrap;
+    opacity:      0.55;
+}
+
+.cell {
+    @apply px-3 py-1 border-b border-dotted;
+    font-size: 10px;
+}
+
+
+</style>

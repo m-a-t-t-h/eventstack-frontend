@@ -1,95 +1,72 @@
 /** The drive's data: files and folders, the sample content, and helpers with no state. */
 
+
 export interface FileEntry {
-    kind: 'file';
+    kind: "file";
     id: string;
     name: string;
-    /** Bytes. */
     size: number;
-    /** Last change, as a timestamp. */
     modified: number;
-    /** A thumbnail: an object URL for photos dropped in from the desktop. */
     url?: string;
-    /** In the trash: the folder it was deleted from, for Put Back. */
     origin?: string;
 }
 
-export interface FolderEntry {
-    kind: 'folder';
-    id: string;
-    type: string;
-    name: string;
-    modified: number;
-    /** Folders and files, in the order the manual arrangement shows them. */
-    children: Entry[];
-    origin?: string;
-}
 
-export interface TestNodeEntry {
-    kind: 'testnode';
-    id: string;
-    name: string;
-    modified: number;
-    /** Folders and files, in the order the manual arrangement shows them. */
-    children: Entry[];
-    origin?: string;
-}
+export type Entry = FileEntry | FolderEntry | ServiceEntry | EventLogEntry;
 
-export type Entry = FileEntry | FolderEntry;
-
-export const isFolder = (entry: Entry): entry is FolderEntry => entry.kind === 'folder';
+export const isFolder = (entry: Entry): entry is FolderEntry => entry.kind === "folder";
 
 // ─── Kinds ──────────────────────────────────────────────────────────────────────
 
 export type Kind =
-    | 'folder'
-    | 'testnode'
-    | 'image'
-    | 'pdf'
-    | 'document'
-    | 'spreadsheet'
-    | 'presentation'
-    | 'archive'
-    | 'code'
-    | 'text'
-    | 'audio'
-    | 'video'
-    | 'other';
+    | "folder"
+    | "testnode"
+    | "image"
+    | "pdf"
+    | "document"
+    | "spreadsheet"
+    | "presentation"
+    | "archive"
+    | "code"
+    | "text"
+    | "audio"
+    | "video"
+    | "other";
 
 const EXTENSIONS: Record<string, Kind> = {
-    jpg: 'image', jpeg: 'image', png: 'image', gif: 'image', webp: 'image', heic: 'image', svg: 'image',
-    pdf: 'pdf',
-    doc: 'document', docx: 'document', pages: 'document', rtf: 'document',
-    xls: 'spreadsheet', xlsx: 'spreadsheet', csv: 'spreadsheet', numbers: 'spreadsheet',
-    key: 'presentation', ppt: 'presentation', pptx: 'presentation',
-    zip: 'archive', rar: 'archive', '7z': 'archive', gz: 'archive',
-    html: 'code', css: 'code', js: 'code', ts: 'code', vue: 'code', json: 'code',
-    md: 'text', txt: 'text',
-    mp3: 'audio', wav: 'audio', m4a: 'audio', flac: 'audio',
-    mp4: 'video', mov: 'video', webm: 'video',
+    jpg:  "image", jpeg: "image", png: "image", gif: "image", webp: "image", heic: "image", svg: "image",
+    pdf:  "pdf",
+    doc:  "document", docx: "document", pages: "document", rtf: "document",
+    xls:  "spreadsheet", xlsx: "spreadsheet", csv: "spreadsheet", numbers: "spreadsheet",
+    key:  "presentation", ppt: "presentation", pptx: "presentation",
+    zip:  "archive", rar: "archive", "7z": "archive", gz: "archive",
+    html: "code", css: "code", js: "code", ts: "code", vue: "code", json: "code",
+    md:   "text", txt: "text",
+    mp3:  "audio", wav: "audio", m4a: "audio", flac: "audio",
+    mp4:  "video", mov: "video", webm: "video"
 };
 
 /** What the Kind column says, and the colour of the file's badge. */
 export const KINDS: Record<Kind, { label: string; color: string }> = {
-    testnode: {label: "TestNode", color: "#ff00ff"},
-    folder: {label: 'Folder', color: '#3b82f6'},
-    image: {label: 'Image', color: '#ec4899'},
-    pdf: {label: 'PDF document', color: '#ef4444'},
-    document: {label: 'Document', color: '#2563eb'},
-    spreadsheet: {label: 'Spreadsheet', color: '#16a34a'},
-    presentation: {label: 'Presentation', color: '#f97316'},
-    archive: {label: 'Archive', color: '#a16207'},
-    code: {label: 'Source code', color: '#8b5cf6'},
-    text: {label: 'Text', color: '#64748b'},
-    audio: {label: 'Audio', color: '#e11d48'},
-    video: {label: 'Video', color: '#0891b2'},
-    other: {label: 'File', color: '#71717a'},
+    testnode:     {label: "TestNode", color: "#ff00ff"},
+    folder:       {label: "Folder", color: "#3b82f6"},
+    image:        {label: "Image", color: "#ec4899"},
+    pdf:          {label: "PDF document", color: "#ef4444"},
+    document:     {label: "Document", color: "#2563eb"},
+    spreadsheet:  {label: "Spreadsheet", color: "#16a34a"},
+    presentation: {label: "Presentation", color: "#f97316"},
+    archive:      {label: "Archive", color: "#a16207"},
+    code:         {label: "Source code", color: "#8b5cf6"},
+    text:         {label: "Text", color: "#64748b"},
+    audio:        {label: "Audio", color: "#e11d48"},
+    video:        {label: "Video", color: "#0891b2"},
+    other:        {label: "File", color: "#71717a"}
 };
 
-export const extension = (name: string): string => (name.includes('.') ? name.split('.').pop()!.toLowerCase() : '');
+export const extension = (name: string): string => (name.includes(".") ? name.split(".").pop()!.toLowerCase() : "");
 
 //export const kindOf = (entry: Entry): Kind => (isFolder(entry) ? 'folder' : (EXTENSIONS[extension(entry.name)] ?? 'other'));
-export const kindOf = (entry: Entry): Kind => (isFolder(entry) ? 'folder' : (EXTENSIONS[extension(entry.name)] ?? 'other'));
+export const kindOf = (entry: Entry): Kind => (isFolder(entry) ? "folder" : (EXTENSIONS[extension(entry.name)] ?? "other"));
 
 // ─── The sample drive ───────────────────────────────────────────────────────────
 
@@ -103,85 +80,87 @@ const DAY = 24 * HOUR;
 const ago = (days: number, hours = 0) => Date.now() - days * DAY - hours * HOUR;
 
 const file = (name: string, size: number, modified: number): FileEntry => ({
-    kind: 'file',
-    id: newId(),
+    kind: "file",
+    id:   newId(),
     name,
     size,
     modified
 });
 
+
+export interface FolderEntry {
+    kind: "folder";
+    id: string;
+    type: string;
+    name: string;
+    modified: number;
+    children: Entry[];
+    origin?: string;
+    parent?: string;
+}
+
+
 export const folder = (name: string, type: string, children: Entry[] = [], modified = Date.now()): FolderEntry => ({
-    kind: 'folder',
-    id: newId(),
+    kind: "folder",
+    id:   newId(),
     type,
     name,
     modified,
-    children,
+    children
 });
-
-export const testnode = (name: string, children: Entry[] = [], modified = Date.now()): TestNodeEntry => ({
-    kind: 'testnode',
-    id: newId(),
+export const services = (name: string, children: Entry[] = [], modified = Date.now()): FolderEntry => ({
+    kind: "folder",
+    id:   newId(),
+    type: "services",
     name,
     modified,
-    children,
+    children
 });
 
+export interface ServiceEntry {
+    kind: "folder";
+    id: string;
+    type: "service";
+    name: string;
+    parent_drone: string;
+    children: Entry[];
+}
 
-export const createHome = (): FolderEntry =>
-    folder("EventStack", "folder", [
-        folder("Drones", "drones", [
-            folder("elfin", "drone", [
-                folder("Services", "services", [
-                    folder("heartbeats", "service", [folder("Logs", "logs")]),
-                    folder("queuerunner-main", "service", [folder("Logs", "logs")]),
-                    folder("service-status-updates", "service", [folder("Logs", "logs")]),
-                    folder("supervisor", "service", [folder("Logs", "logs")]),
-                    folder("websockets-bridge", "service", [folder("Logs", "logs")]),
-                ]),
-                folder("Logs", "logs"),
-            ]),
-            folder("athena", "drone", [
-                folder("Services", "services", [
-                    folder("supervisor", "service"),
-                ]),
-                folder("Logs", "folder"),
-            ]),
-            folder("worker-11", "drone", [
-                folder("Services", "services", [
-                    folder("supervisor", "service"),
-                ]),
-                folder("Logs", "folder"),
-            ]),
-            folder("worker-12", "drone", [
-                folder("Services", "services", [
-                    folder("supervisor", "service"),
-                ]),
-                folder("Logs", "folder"),
-            ]),
-            folder("worker-13", "drone", [
-                folder("Services", "services", [
-                    folder("supervisor", "service"),
-                ]),
-                folder("Logs", "folder"),
-            ]),
-        ]),
-        folder("System Services", "services", [
-            folder("queuerunner-main", "service"),
-            folder("websockets-bridge", "service"),
-            folder("heartbeats", "service"),
-            folder("service-status-updates", "service"),
-        ]),
-        folder("User Services", "folder", []),
-        folder("Deployments", "folder", []),
-    ]);
+export const service = (parent_drone: string, name: string, children: Entry[] = []): ServiceEntry => ({
+    kind: "folder",
+    id:   newId(),
+    type: "service",
+    name,
+    parent_drone,
+    children
+});
 
-export const TRASH = 'trash';
+export interface EventLogEntry {
+    kind: "folder";
+    id: string;
+    type: "eventlog";
+    name: "Logs";
+    service_name: string;
+    parent_drone: string;
+    children?: Entry[];
+}
+
+export const eventlog = (service_name: string, parent_drone: string): EventLogEntry => ({
+    kind:     "folder", // <--- This has to be "folder" otherwise no children are rendered
+    id:       newId(),
+    type:     "eventlog",
+    name:     "Logs",
+    service_name,
+    parent_drone,
+    children: []
+});
+
+export const TRASH = "trash";
 
 /** The Trash is a folder outside the tree; what is in it remembers where it came from. */
 export const createTrash = (home: FolderEntry): FolderEntry => ({
-    ...folder('Trash', "trash", []),
-    id: TRASH,
+    ...folder("Trash", "trash", []),
+    id: TRASH
 });
 
 // ─── The tree ───────────────────────────────────────────────────────────────────
@@ -196,15 +175,13 @@ export const pathTo = (root: FolderEntry, id: string): FolderEntry[] => {
     return [];
 };
 
-/** Bytes in a file, or in everything inside a folder. */
 export const sizeOf = (entry: Entry): number =>
     isFolder(entry) ? entry.children.reduce((sum, child) => sum + sizeOf(child), 0) : entry.size;
 
-/** "Budget 2026.xlsx", or "Budget 2026 2.xlsx" when the folder has one already. */
 export const uniqueName = (siblings: Entry[], name: string, self?: Entry): string => {
     const taken = new Set(siblings.filter((entry) => entry !== self).map((entry) => entry.name.toLowerCase()));
-    const dot = name.lastIndexOf('.');
-    const [base, ext] = dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, ''];
+    const dot = name.lastIndexOf(".");
+    const [base, ext] = dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, ""];
     let next = name;
     for (let n = 2; taken.has(next.toLowerCase()); n++) next = `${base} ${n}${ext}`;
     return next;
@@ -220,7 +197,7 @@ export const snapshot = <T extends Entry>(entry: T): T =>
 
 // ─── Words ──────────────────────────────────────────────────────────────────────
 
-export const items = (count: number): string => (count === 1 ? '1 item' : `${count} items`);
+export const items = (count: number): string => (count === 1 ? "1 item" : `${count} items`);
 
 /** "cv.pdf", or "3 items". */
 export const describe = (entries: Entry[]): string => (entries.length === 1 ? `“${entries[0]!.name}”` : items(entries.length));
@@ -232,8 +209,8 @@ export const formatSize = (bytes: number): string => {
     return `${bytes} bytes`;
 };
 
-const time = new Intl.DateTimeFormat('en-US', {hour: 'numeric', minute: '2-digit'});
-const date = new Intl.DateTimeFormat('en-US', {month: 'short', day: 'numeric', year: 'numeric'});
+const time = new Intl.DateTimeFormat("en-US", {hour: "numeric", minute: "2-digit"});
+const date = new Intl.DateTimeFormat("en-US", {month: "short", day: "numeric", year: "numeric"});
 
 /** "Today at 9:41 AM", "Yesterday at 6:02 PM", "Mar 3, 2026". */
 export const formatDate = (timestamp: number): string => {
@@ -242,3 +219,64 @@ export const formatDate = (timestamp: number): string => {
     if (days === 1) return `Yesterday at ${time.format(timestamp)}`;
     return date.format(timestamp);
 };
+
+export const createHome = (): FolderEntry =>
+    folder("EventStack", "folder", [
+
+        folder("System", "folder", [
+            eventlog("", ""),
+            folder("Drones", "drones", [
+                folder("elfin", "drone", [
+                    services("Services", [
+                        service("", "supervisor", [eventlog("supervisor", "elfin")]),
+                        service("", "heartbeat", [eventlog("heartbeat", "")]),
+                        service("", "queuerunner-main", [eventlog("queuerunner-main", "")]),
+                        service("", "service-status-updates", [eventlog("service-status-updates", "")]),
+                        service("", "websockets-bridge", [eventlog("websockets-bridge", "")])
+                    ]),
+                    eventlog("", "elfin")
+                ]),
+
+                folder("athena", "drone", [
+                    services("Services", [
+                        service("athena", "supervisor", [eventlog("supervisor", "athena")])
+                    ]),
+                    eventlog("", "athena")
+                ]),
+
+                folder("worker-11", "drone", [
+                    services("Services", [
+                        service("worker-11", "supervisor", [eventlog("supervisor", "worker-11")])
+                    ]),
+                    eventlog("", "worker-11")
+                ]),
+
+                folder("worker-12", "drone", [
+                    services("Services", [
+                        service("worker-11", "supervisor", [eventlog("supervisor", "worker-12")])
+                    ]),
+                    eventlog("", "worker-12")
+                ]),
+
+                folder("worker-13", "drone", [
+                    services("Services", [
+                        service("worker-11", "supervisor", [eventlog("supervisor", "worker-13")])
+                    ]),
+                    eventlog("", "worker-13")
+                ])
+
+
+            ]),
+            services("Services", [
+                service("", "heartbeat", [eventlog("heartbeat", "")]),
+                service("", "queuerunner-main", [eventlog("queuerunner-main", "")]),
+                service("", "service-status-updates", [eventlog("service-status-updates", "")]),
+                service("", "supervisor", [eventlog("supervisor", "")]),
+                service("", "websockets-bridge", [eventlog("websockets-bridge", "")])
+            ]),
+        ]),
+
+        folder("Instances", "instances", [folder("instance1", "folder"), folder("instance2", "folder")]),
+        folder("Buckets", "buckets", [folder("bucket1", "folder"), folder("bucket2", "folder")]),
+        folder("Deployments", "folder", []),
+    ]);

@@ -37,7 +37,6 @@ watch(springing, (now) => {
 });
 onBeforeUnmount(() => clearTimeout(timer));
 
-// The tree's keys: right opens a folder, left closes it.
 const onArrow = (open: boolean) => {
     if (props.expandable && props.expanded !== open) emit('toggle');
 };

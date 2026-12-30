@@ -61,11 +61,15 @@ async function runAction2() {
 
     <div class="flex min-h-0 h-full flex-2 flex-col gap-3 m-3">
 
-        <Cell><EventLogViewer/></Cell>
+        <EventLogViewer/>
 
-        <div class="grid auto-rows-min gap-3 md:grid-cols-12 max-h-[50%] min-h-[50%]">
-            <Cell class="col-span-8"><DroneServices :hosts="props.hosts"/></Cell>
-            <Cell class="col-span-4"><DronesList :hosts="props.hosts"/></Cell>
+        <div v-if="0" class="grid auto-rows-min gap-3 md:grid-cols-12 max-h-[50%] min-h-[50%]">
+            <Cell class="col-span-8">
+                <DroneServices :hosts="props.hosts"/>
+            </Cell>
+            <Cell class="col-span-4">
+                <DronesList :hosts="props.hosts"/>
+            </Cell>
         </div>
 
     </div>

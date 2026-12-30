@@ -96,7 +96,7 @@ const onKeydown = (event: KeyboardEvent) => {
             <div v-if="drawer" class="scrim" @click="drawer = false"/>
 
             <section class="main">
-                <header class="toolbar">
+                <header class="toolbar" v-if="1">
                     <button type="button" class="tool drawer-toggle" aria-label="Show the sidebar" :aria-expanded="drawer" @click="drawer = !drawer">
                         <Glyph name="sidebar"/>
                     </button>
@@ -162,8 +162,7 @@ const onKeydown = (event: KeyboardEvent) => {
 
                 <footer class="statusbar">
                     <span class="summary">{{ summary }}</span>
-                    <span class="hint"><kbd>Alt</kbd> copies · <kbd>Space</kbd> picks up</span>
-                    <select v-model="sortKey" class="sort" aria-label="Sort by">
+                    <select v-if="0" v-model="sortKey" class="sort" aria-label="Sort by">
                         <option value="manual">Manual order</option>
                         <option value="name">By name</option>
                         <option value="kind">By kind</option>
@@ -234,6 +233,7 @@ const onKeydown = (event: KeyboardEvent) => {
     height:        52px;
     padding:       0 10px;
     border-bottom: 1px solid color-mix(in srgb, currentColor 9%, transparent);
+    background: #fafafa;
 }
 
 .tool,

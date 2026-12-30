@@ -8,12 +8,9 @@ import Glyph from './Glyph.vue';
 import {DRIVE, type SortKey} from './drive';
 import {describe, type Entry, isFolder} from './files';
 import ServiceInfo from "@/pages/FolderViewPage/FileViewParts/ServiceInfo.vue";
-import ServiceLogViewer from "@/pages/FolderViewPage/FileViewParts/ServiceLogViewer.vue";
+import EventLogViewer from "@/components/eventstack/EventLogViewer.vue";
+import EventLogViewer2 from "@/components/eventstack/EventLogViewer2.vue";
 
-/**
- * The open folder, as a grid of tiles or a list of rows: one sortable list, a rubber band,
- * and the clicks and keys of a file manager. The window makes a new one for every folder.
- */
 const drive = inject(DRIVE)!;
 const {selection, status} = useDnD();
 const area = useTemplateRef<HTMLElement>('area');
@@ -183,13 +180,25 @@ const onFocusin = (event: FocusEvent) => {
 
 // ---- The list's header, depending on what the folder type is
 type Column = { key: SortKey; name: string };
-const COLUMNS: Record<string, Column[]> = {
+ const COLUMNS: Record<string, Column[]> = {
     "folder": [
         {key: 'name', name: 'Name'},
         {key: 'modified', name: 'Date modified'},
         {key: 'size', name: 'Size'},
         {key: 'kind', name: 'Kind'},
     ],
+
+    "drones": [
+        {key: 'name', name: 'Drone'},
+        {key: 'modified', name: 'Last seen'},
+        {key: 'size', name: 'Load'},
+        {key: 'kind', name: 'Memory'},
+    ],
+
+    "drone": [
+        {key: 'name', name: 'Item'},
+    ],
+
     "folder-services": [
         {key: 'name', name: 'Name'},
         {key: 'modified', name: 'Date modified'},
@@ -201,26 +210,21 @@ const COLUMNS: Record<string, Column[]> = {
 
 <template>
 
-
     <div ref="area" class="area" :class="{ icons: grid }" @pointerdown.capture="onPress" @contextmenu.prevent="openMenu({ x: $event.clientX, y: $event.clientY })">
         <div v-if="!grid && items.length" class="columns">
-            <button v-for="column in COLUMNS['folder']" :key="column.key" type="button" class="column" :class="[column.key, { sorted: drive.sort.value.key === column.key }]" @click="drive.sortBy(column.key)">
+            <button v-if="0" v-for="column in COLUMNS[drive.current.value.type]" :key="column.key" type="button" class="column" :class="[column.key, { sorted: drive.sort.value.key === column.key }]" @click="drive.sortBy(column.key)">
                 {{ column.name }}
                 <Glyph v-if="drive.sort.value.key === column.key" :name="drive.sort.value.dir === 1 ? 'up' : 'down'" class="arrow"/>
             </button>
         </div>
 
-
-
-        <div v-if="drive.current.value.type==='logs'">
-           <ServiceLogViewer :entry="drive.current.value"/>
+        <div v-if="drive.current.value.type==='eventlog'" class="h-full">
+           <EventLogViewer :drone="drive.current.value.parent_drone" :service="drive.current.value.service_name"/>
         </div>
 
         <div v-else-if="drive.current.value.type==='service'">
             <ServiceInfo :entry="drive.current.value"/>
         </div>
-
-
 
         <div v-else-if="!items.length">
 
@@ -247,7 +251,7 @@ const COLUMNS: Record<string, Column[]> = {
     flex:       1;
     min-height: 0;
     overflow:   auto;
-    padding:    10px 12px 16px;
+    apadding:    10px 12px 16px;
     container:  files / inline-size;
     animation:  show 0.2s ease-out;
 }
