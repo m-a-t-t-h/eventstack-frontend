@@ -20,7 +20,7 @@ const props = defineProps({
     hosts: {type: Object, required: true},
 });
 useEcho("dashboard", "NewDroneJoinedCollectiveEvent", (event) => {
-    log_messages.push({
+    EventLogMessages.push({
         timestamp: event.timestamp,
         hostname: event.host.hostname,
         text: "New drone joined the collective"

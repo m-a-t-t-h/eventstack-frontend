@@ -122,7 +122,7 @@ const hue = computed(() => ([...props.entry.name].reduce((sum, char) => sum + ch
 }
 
 .front {
-    fill:             #5c7599;
+    fill:             #ff00ff;
     stroke:           rgb(255 255 255 / 0);
     stroke-width:     0.3;
     transform-box:    fill-box;

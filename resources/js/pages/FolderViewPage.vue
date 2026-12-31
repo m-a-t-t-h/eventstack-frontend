@@ -5,9 +5,12 @@ import type {DropPlace} from './FolderViewPage/drive';
 import type {Entry} from './FolderViewPage/files';
 import {Head} from "@inertiajs/vue3";
 import {dashboard} from "@/routes";
+import {reactive, ref} from "vue";
+import {useEcho} from "@laravel/echo-vue";
+
+import { LogAccumulator } from "../lib/LogAccumulator.js";
 
 defineOptions({layout: {breadcrumbs: [{title: 'Folder view (WiP)', href: dashboard()}]}});
-
 
 /**
  * Heavily modified from the vue-dnd-kit example at https://github.com/ZiZIGY/vue-dnd-kit/tree/master/docs/examples/file-manager
@@ -15,7 +18,6 @@ defineOptions({layout: {breadcrumbs: [{title: 'Folder view (WiP)', href: dashboa
  * I presume from just the comments that this package is the product of an LLM. However, it's surprisingly well written
  * and rather useful.
  */
-
 const keyboard = {keys: {start: ['Space'], drop: ['Space', 'Enter']}};
 const what = ({active}: DnDEvent) => (active.items.length === 1 ? (active.items[0]!.item as Entry).name : `${active.items.length} items`);
 const at = (position?: AnnouncedPosition) => (position ? `, ${position.index + 1} of ${position.length}` : '');
@@ -29,13 +31,19 @@ const announcements: Partial<Announcements> = {
     onDragEnd: (event, {position}) => (event.over?.data ? '' : `Dropped ${what(event)}${at(position)}.`),
     onDragCancel: (event) => `Cancelled: ${what(event)} went back.`,
 };
+
+// ---- All mine from here on in
+//
+
+LogAccumulator().start();
+
 </script>
 
 <template>
     <Head title="Folder view (WiP)"/>
 
     <DnDProvider :keyboard="keyboard" :announcements="announcements">
-        <FileManager class="p-3"/>
+        <FileManager class="p-2"/>
     </DnDProvider>
 
 </template>

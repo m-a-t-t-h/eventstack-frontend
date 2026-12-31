@@ -10,8 +10,7 @@ configureEcho({
     broadcaster: 'reverb',
 });
 
-
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const appName = "EventStack";
 
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),

@@ -1,6 +1,6 @@
 <script setup lang="js">
-import {useEcho} from "@laravel/echo-vue";
-import {reactive, ref, watch} from "vue";
+import {reactive, watch} from "vue";
+import {LogAccumulator} from "@/lib/LogAccumulator.js";
 
 //const drive = inject(DRIVE);
 const props = defineProps({
@@ -8,12 +8,7 @@ const props = defineProps({
     drone: String,
     service: String
 });
-
-console.log("EventLog: drone [" + props.drone + "] service [" + props.service + "]");
-
-let log_messages = reactive([]);
-const EventLogListRef = ref(null);
-
+const logs = reactive([]);
 const cols = [
     {key: 'timestamp', name: 'Timestamp'},
     {key: 'hostname', name: 'Drone'},
@@ -21,31 +16,16 @@ const cols = [
     {key: 'status', name: 'Status'},
 ]
 
-watch(
-    () => log_messages.length,
-    () => {
-        const el = EventLogListRef.value;
-        if (el) el.scrollTop = el.scrollHeight;
-    },
-    {flush: 'post'}
-);
+const process_event = (event) => {
 
-const process_message = (event, source) => {
+    if (event.detail) event = event.detail;
 
-    let filter_drone = props.drone;
-    let filter_service = props.service;
-    let event_drone = event.hostname;
-    let event_service = event.payload.service;
+    if (props.drone && event.hostname !== props.drone) return;
+    if (props.service && event.service !== props.service) return;
 
-    console.log("drone: [%s][%s] service: [%s][%s]", filter_drone, event_drone, filter_service, event_service)
-
-    if (filter_drone && event.hostname !== filter_drone) return;
-    if (filter_service && event.payload.service !== filter_service) return;
-
-    let status = event.payload.status;
     let renderer = null;
-    if (event.payload.service === "heartbeat") {
-        let vitals = JSON.parse(event.payload.status);
+    if (event.service === "heartbeat") {
+        let vitals = JSON.parse(event.status);
         renderer = () =>
             /* @bug Class references for elements defined here don't work. Probably tree-shaking removing the CSS. */
             `<div class="flex flex-row justify-between w-full">
@@ -55,32 +35,39 @@ const process_message = (event, source) => {
                      </div>`
     }
 
-    log_messages.push({
-        timestamp: event.headers.timestamp_str.split(" ")[1],
-        hostname: event.headers.hostname,
-        service: event.payload.service,
-        status: event.payload.status,
-        renderer,
-    });
+    logs.push({
+        timestamp: event.timestamp,
+        hostname: event.hostname,
+        service: event.service,
+        status: event.status,
+        renderer
+    })
 }
 
-useEcho("dashboard", ".ServiceStatusUpdateEvent", (event) => {
-    process_message(event, "ServiceStatusUpdateEvent");
+const backfill = () => {
+    console.log("Backfilling ...");
+    let dd = LogAccumulator().backfill();
+    for (let i = 0; i < dd.length; i++) {
+        console.log(dd[i]);
+        process_event(dd[i]);
+    }
+    console.log("Loaded " + logs.length + " logs");
+};
+
+backfill();
+
+document.addEventListener("log", (event) => {
+    process_event(event);
 });
 
-window.setInterval(function () {
-    log_messages.push({
-        timestamp: new Date().toLocaleTimeString("en-GB", {hour12: false}),
-        hostname: "-- Mark --",
-        service: "",
-        status: ""
-    });
-}, 5000)
-
+watch(() => LogAccumulator().EventLogMessages.length, () => {
+        const el = LogAccumulator().EventLogListRef.value;
+        if (el) el.scrollTop = el.scrollHeight;
+    }, {flush: 'post'}
+);
 </script>
 
 <template>
-
     <div ref="EventLogListRef" class="relative max-h-full overflow-y-scroll">
         <div class="columns w-full ggrid fixed">
             <button v-for="column in cols" :key="column.key" type="button" class="column">
@@ -88,7 +75,7 @@ window.setInterval(function () {
             </button>
         </div>
 
-        <div v-for="item in log_messages" :key="item.id" class="ggrid contents w-full min-h-0">
+        <div v-if="logs.length" v-for="item in logs" :key="item.timestamp" class="ggrid contents w-full min-h-0">
             <div class="cell">{{ item.timestamp }}</div>
             <div class="cell">{{ item.hostname }}</div>
             <div class="cell" :class="item.service">{{ item.service }}</div>
@@ -96,7 +83,11 @@ window.setInterval(function () {
             <div v-else class="cell" :class="['item.service', 'item.status']">{{ item.status }}</div>
         </div>
     </div>
-    <div class="hbr"><div class="l"></div><div class="u"></div><div class="m"></div></div>
+    <div class="hbr">
+        <div class="l"></div>
+        <div class="u"></div>
+        <div class="m"></div>
+    </div>
 </template>
 
 <style scoped>
